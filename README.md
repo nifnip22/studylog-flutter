@@ -1,6 +1,6 @@
 # SIAM Mobile (StudyLog Remake)
 
-Aplikasi **SIAM Mobile** (Sistem Informasi Akademik Mahasiswa Universitas Mulia) yang dibangun dari perombakan besar **StudyLog** di branch `siam`. Seluruh fitur lama (**Catatan Perkuliahan** & **Laporan Fasilitas / Campus Report**) tetap dipertahankan, ditambah 12 modul akademik baru dengan antarmuka **Liquid Glass iOS 26** dan rendering engine **Impeller**.
+Aplikasi **SIAM Mobile** (Sistem Informasi Akademik Mahasiswa Universitas Mulia) yang dibangun dari perombakan besar **StudyLog** di branch `main`. Seluruh fitur lama (**Catatan Perkuliahan** & **Laporan Fasilitas / Campus Report**) tetap dipertahankan, ditambah 12 modul akademik baru dengan antarmuka **Liquid Glass iOS 26** dan rendering engine **Impeller**.
 
 ## Fitur Utama
 
@@ -28,7 +28,6 @@ Aplikasi **SIAM Mobile** (Sistem Informasi Akademik Mahasiswa Universitas Mulia)
 ```bash
 git clone https://github.com/nifnip22/studylog-flutter.git
 cd studylog-flutter
-git checkout siam
 flutter pub get
 flutter analyze
 flutter test

@@ -1,6 +1,6 @@
 # To-Do List Pengerjaan Anggota Tim (SIAM Mobile)
 
-Dokumen ini adalah panduan kerja praktis untuk **Hanif Ahmad, Andi Ahmad Harun Arrasyid, Syanov Nur Rahmat, dan Jud Son Phangestu** (masing-masing porsi 10%). Fondasi (`lib/core/`, `lib/data/siam_dummy_data.dart`, `lib/ui/komponen/komponen_siam.dart`) sudah disiapkan di branch `siam`.
+Dokumen ini adalah panduan kerja praktis untuk **Hanif Ahmad, Andi Ahmad Harun Arrasyid, Syanov Nur Rahmat, dan Jud Son Phangestu** (masing-masing porsi 10%). Fondasi (`lib/core/`, `lib/data/siam_dummy_data.dart`, `lib/ui/komponen/komponen_siam.dart`) sudah disiapkan di branch `main`.
 
 ---
 
