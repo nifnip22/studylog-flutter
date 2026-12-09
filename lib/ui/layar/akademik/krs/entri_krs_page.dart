@@ -98,23 +98,33 @@ class EntriKrsPage extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             for (final mk in daftar) ...[
-              _KartuMk(
-                mk: mk,
-                dipilih: vm.sudahDipilih(mk.kode),
-                onToggle: () {
-                  final hasil = vm.sudahDipilih(mk.kode)
-                      ? vm.hapus(mk.kode)
-                      : vm.tambah(mk);
-                  hasil.lipat(
-                    jikaBerhasil: (_) {},
-                    jikaGagal: (g) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(g.pesan),
-                          backgroundColor: TemaSiam.merah,
-                        ),
-                      );
-                    },
+              Builder(
+                builder: (context) {
+                  final dipilih = vm.sudahDipilih(mk.kode);
+                  final bentrokDengan = vm.bentrokDenganPilihan(mk);
+                  final nonaktif = !dipilih && bentrokDengan != null;
+                  return _KartuMk(
+                    mk: mk,
+                    dipilih: dipilih,
+                    bentrokDengan: bentrokDengan,
+                    onToggle: nonaktif
+                        ? null
+                        : () {
+                            final hasil = dipilih
+                                ? vm.hapus(mk.kode)
+                                : vm.tambah(mk);
+                            hasil.lipat(
+                              jikaBerhasil: (_) {},
+                              jikaGagal: (g) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(g.pesan),
+                                    backgroundColor: TemaSiam.merah,
+                                  ),
+                                );
+                              },
+                            );
+                          },
                   );
                 },
               ),
@@ -215,51 +225,73 @@ class EntriKrsPage extends StatelessWidget {
 class _KartuMk extends StatelessWidget {
   final MataKuliahTawaran mk;
   final bool dipilih;
-  final VoidCallback onToggle;
+  final MataKuliahTawaran? bentrokDengan;
+  final VoidCallback? onToggle;
 
   const _KartuMk({
     required this.mk,
     required this.dipilih,
+    required this.bentrokDengan,
     required this.onToggle,
   });
 
   @override
   Widget build(BuildContext context) {
     final teks = Theme.of(context).textTheme;
-    return KartuDaftarSiam(
-      onTap: onToggle,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(
-            dipilih
-                ? CupertinoIcons.checkmark_circle_fill
-                : CupertinoIcons.add_circled,
-            color: dipilih ? TemaSiam.hijau : TemaSiam.mariner,
-            size: 24,
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '${mk.kode} · ${mk.nama}',
-                  style: teks.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '${mk.hari}, ${mk.jam} · ${mk.ruang}',
-                  style: teks.bodySmall,
-                ),
-                Text(
-                  '${mk.dosen} · ${mk.sks} SKS · Kuota ${mk.terisi}/${mk.kuota}',
-                  style: teks.labelSmall,
-                ),
-              ],
+    final nonaktif = onToggle == null;
+    return Opacity(
+      opacity: nonaktif ? 0.45 : 1.0,
+      child: KartuDaftarSiam(
+        onTap: onToggle,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(
+              dipilih
+                  ? CupertinoIcons.checkmark_circle_fill
+                  : nonaktif
+                      ? CupertinoIcons.nosign
+                      : CupertinoIcons.add_circled,
+              color: dipilih
+                  ? TemaSiam.hijau
+                  : nonaktif
+                      ? Colors.grey
+                      : TemaSiam.mariner,
+              size: 24,
             ),
-          ),
-        ],
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${mk.kode} · ${mk.nama}',
+                    style: teks.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${mk.hari}, ${mk.jam} · ${mk.ruang}',
+                    style: teks.bodySmall,
+                  ),
+                  Text(
+                    '${mk.dosen} · ${mk.sks} SKS · Kuota ${mk.terisi}/${mk.kuota}',
+                    style: teks.labelSmall,
+                  ),
+                  if (bentrokDengan != null) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      'Bentrok dengan ${bentrokDengan!.kode} (${bentrokDengan!.jam})',
+                      style: teks.labelSmall?.copyWith(
+                        color: Colors.grey.shade600,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -36,6 +36,16 @@ class KrsViewModel extends ChangeNotifier {
 
   bool sudahDipilih(String kode) => _dipilih.any((m) => m.kode == kode);
 
+  /// Mengembalikan mata kuliah terpilih yang jadwalnya bentrok dengan [mk],
+  /// atau `null` jika tidak ada bentrok (atau jika [mk] sendiri sudah dipilih).
+  MataKuliahTawaran? bentrokDenganPilihan(MataKuliahTawaran mk) {
+    if (sudahDipilih(mk.kode)) return null;
+    for (final eksisting in _dipilih) {
+      if (eksisting.bentrokDengan(mk)) return eksisting;
+    }
+    return null;
+  }
+
   List<MataKuliahTawaran> get penawaranTersaring {
     final q = _kataKunci.trim().toLowerCase();
     if (q.isEmpty) return SiamDummyData.penawaranKrs;
