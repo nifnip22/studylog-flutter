@@ -3,10 +3,14 @@ description: Praktikum 2 - Multi-screen dan state management
 publish_to: none
 version: 1.0.0+1
 environment:
-  sdk: '>=3.3.0 <4.0.0'
+  sdk: '>=3.9.2 <4.0.0'
 dependencies:
   flutter:
     sdk: flutter
+  cupertino_icons: ^1.0.8
+  adaptive_platform_ui: ^1.0.2
+  liquid_glass_widgets: ^1.26.1
+  stupid_simple_sheet: ^0.9.1+1
   provider: ^6.1.2
   sqflite: ^2.3.3
   path: ^1.9.0
