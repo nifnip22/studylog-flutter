@@ -1,6 +1,6 @@
 import 'package:flutter/cupertino.dart';
 
-import '../../komponen/layar_kerangka_modul.dart';
+import 'package:studylog_flutter/ui/komponen/layar_kerangka_modul.dart';
 
 /// Modul milik Einstain (10%): Pengaturan in-app & pemeliharaan modul lama.
 class PengaturanPage extends StatelessWidget {

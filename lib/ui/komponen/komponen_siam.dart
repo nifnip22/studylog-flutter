@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:stupid_simple_sheet/stupid_simple_sheet.dart';
 
-import '../../core/tema_siam.dart';
+import 'package:studylog_flutter/core/tema_siam.dart';
 
 /// Kartu Liquid Glass untuk elemen hero/utama (NF-UI-01: pakai hemat,
 /// maksimum satu lapisan kaca per layar, jangan tumpuk kaca di atas kaca).

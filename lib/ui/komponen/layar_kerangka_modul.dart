@@ -1,8 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
-import '../../core/tema_siam.dart';
-import '../komponen/komponen_siam.dart';
+import 'package:studylog_flutter/core/tema_siam.dart';
+import 'komponen_siam.dart';
 
 /// Templat layar kerangka agar setiap anggota tim (Hanif, Andi, Syanof, Einstain)
 /// memiliki titik mendarat yang seragam di foldernya masing-masing.

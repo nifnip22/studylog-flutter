@@ -1,16 +1,16 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
-import '../../../core/aturan_akademik.dart';
-import '../../../core/tema_siam.dart';
-import '../../../data/siam_dummy_data.dart';
-import '../../komponen/komponen_siam.dart';
-import '../akademik/krs/entri_krs_page.dart';
-import '../jadwal/jadwal_kalender_page.dart';
-import '../lms/lms_page.dart';
-import '../nilai/nilai_khs_page.dart';
-import '../pengaturan/pengaturan_page.dart';
-import '../tugas_akhir/tugas_akhir_page.dart';
+import 'package:studylog_flutter/core/aturan_akademik.dart';
+import 'package:studylog_flutter/core/tema_siam.dart';
+import 'package:studylog_flutter/data/siam_dummy_data.dart';
+import 'package:studylog_flutter/ui/komponen/komponen_siam.dart';
+import 'package:studylog_flutter/ui/layar/akademik/krs/entri_krs_page.dart';
+import 'package:studylog_flutter/ui/layar/jadwal/jadwal_kalender_page.dart';
+import 'package:studylog_flutter/ui/layar/lms/lms_page.dart';
+import 'package:studylog_flutter/ui/layar/nilai/nilai_khs_page.dart';
+import 'package:studylog_flutter/ui/layar/pengaturan/pengaturan_page.dart';
+import 'package:studylog_flutter/ui/layar/tugas_akhir/tugas_akhir_page.dart';
 
 /// Beranda utama SIAM Mobile (milik Rengga — 60%).
 /// Menampilkan ringkasan mahasiswa, kartu Liquid Glass hero, pintasan 12 fitur

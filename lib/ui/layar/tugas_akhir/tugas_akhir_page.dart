@@ -1,6 +1,6 @@
 import 'package:flutter/cupertino.dart';
 
-import '../../komponen/layar_kerangka_modul.dart';
+import 'package:studylog_flutter/ui/komponen/layar_kerangka_modul.dart';
 
 /// Modul milik Syanof (10%): KKP, KKN, dan Skripsi.
 class TugasAkhirPage extends StatelessWidget {

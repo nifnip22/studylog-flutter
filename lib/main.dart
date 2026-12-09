@@ -6,6 +6,7 @@ import 'core/tema_siam.dart';
 import 'data/report_repository.dart';
 import 'screens/laporan/laporan_fasilitas_page.dart';
 import 'ui/layar/akademik/krs/entri_krs_page.dart';
+import 'ui/layar/akademik/krs/krs_view_model.dart';
 import 'ui/layar/beranda/beranda_siam_page.dart';
 import 'ui/layar/jadwal/jadwal_kalender_page.dart';
 import 'ui/layar/lms/lms_page.dart';
@@ -20,6 +21,7 @@ void main() {
         ChangeNotifierProvider(
           create: (_) => LaporanViewModel(ReportRepository()),
         ),
+        ChangeNotifierProvider(create: (_) => KrsViewModel()),
       ],
       child: const StudyLogApp(),
     ),
