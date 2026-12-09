@@ -1,11 +1,37 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:provider/provider.dart';
 
-void main() {
-  runApp(ChangeNotifierProvider(
-    create: (_) => CatatanStore(),
-    child: const StudyLogApp(),
-  ));
+import 'core/tema_siam.dart';
+import 'data/report_repository.dart';
+import 'screens/laporan/laporan_fasilitas_page.dart';
+import 'ui/layar/akademik/krs/entri_krs_page.dart';
+import 'ui/layar/akademik/krs/krs_view_model.dart';
+import 'ui/layar/beranda/beranda_siam_page.dart';
+import 'ui/layar/jadwal/jadwal_kalender_page.dart';
+import 'ui/layar/lms/lms_page.dart';
+import 'ui/layar/pengaturan/pengaturan_page.dart';
+import 'viewmodels/laporan_view_model.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await LiquidGlassWidgets.initialize();
+  runApp(
+    LiquidGlassWidgets.wrap(
+      adaptiveQuality: true,
+      child: MultiProvider(
+        providers: [
+          ChangeNotifierProvider(create: (_) => CatatanStore()),
+          ChangeNotifierProvider(
+            create: (_) => LaporanViewModel(ReportRepository()),
+          ),
+          ChangeNotifierProvider(create: (_) => KrsViewModel()),
+        ],
+        child: const StudyLogApp(),
+      ),
+    ),
+  );
 }
 
 class CatatanMini {
@@ -30,30 +56,80 @@ class StudyLogApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
         debugShowCheckedModeBanner: false,
-        title: 'StudyLog | Praktikum 2',
-        theme: ThemeData(colorSchemeSeed: Colors.indigo, useMaterial3: true),
+        title: 'SIAM Mobile | Universitas Mulia',
+        theme: TemaSiam.terang(),
+        darkTheme: TemaSiam.gelap(),
+        themeMode: ThemeMode.system,
         home: const BerandaPage(),
       );
 }
 
-class BerandaPage extends StatelessWidget {
+class BerandaPage extends StatefulWidget {
   const BerandaPage({super.key});
   @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('StudyLog')),
-        body: Center(child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.menu_book_rounded, size: 72),
-            const SizedBox(height: 12),
-            const Text('Catatan perkuliahan', style: TextStyle(fontSize: 24)),
-            const SizedBox(height: 20),
-            FilledButton(onPressed: () => Navigator.push(
-              context, MaterialPageRoute(builder: (_) => const DaftarPage())),
-              child: const Text('Buka Daftar Catatan')),
-          ],
-        )),
-      );
+  State<BerandaPage> createState() => _BerandaPageState();
+}
+
+class _BerandaPageState extends State<BerandaPage> {
+  int _tab = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final halaman = <Widget>[
+      BerandaSiamPage(
+        onBukaCatatan: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const DaftarPage()),
+        ),
+        onBukaLaporan: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const LaporanFasilitasPage()),
+        ),
+      ),
+      const EntriKrsPage(),
+      const JadwalKalenderPage(),
+      const LmsPage(),
+      const PengaturanPage(),
+    ];
+
+    return Scaffold(
+      extendBody: true,
+      body: IndexedStack(index: _tab, children: halaman),
+      bottomNavigationBar: GlassTabBar.bottom(
+        selectedIndex: _tab,
+        onTabSelected: (i) => setState(() => _tab = i),
+        selectedIconColor: TemaSiam.mariner,
+        selectedLabelColor: TemaSiam.mariner,
+        tabs: const [
+          GlassTab(
+            icon: Icon(CupertinoIcons.house),
+            activeIcon: Icon(CupertinoIcons.house_fill),
+            label: 'Beranda',
+          ),
+          GlassTab(
+            icon: Icon(CupertinoIcons.add_circled),
+            activeIcon: Icon(CupertinoIcons.add_circled_solid),
+            label: 'KRS',
+          ),
+          GlassTab(
+            icon: Icon(CupertinoIcons.calendar),
+            activeIcon: Icon(CupertinoIcons.calendar_today),
+            label: 'Jadwal',
+          ),
+          GlassTab(
+            icon: Icon(CupertinoIcons.collections),
+            activeIcon: Icon(CupertinoIcons.collections_solid),
+            label: 'LMS',
+          ),
+          GlassTab(
+            icon: Icon(CupertinoIcons.settings),
+            activeIcon: Icon(CupertinoIcons.settings_solid),
+            label: 'Setting',
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class DaftarPage extends StatelessWidget {
