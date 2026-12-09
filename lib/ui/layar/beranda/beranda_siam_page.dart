@@ -52,11 +52,16 @@ class BerandaSiamPage extends StatelessWidget {
       }),
     ];
 
-    return Container(
-      decoration: TemaSiam.latarGradien(context),
+    return LatarSiam(
       child: SafeArea(
+        bottom: false,
         child: ListView(
-          padding: const EdgeInsets.all(TemaSiam.tepiLayar),
+          padding: const EdgeInsets.fromLTRB(
+            TemaSiam.tepiLayar,
+            TemaSiam.tepiLayar,
+            TemaSiam.tepiLayar,
+            120,
+          ),
           children: [
             Row(
               children: [

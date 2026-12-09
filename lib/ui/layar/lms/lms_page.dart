@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:studylog_flutter/core/tema_siam.dart';
 import 'package:studylog_flutter/data/siam_dummy_data.dart';
 import 'package:studylog_flutter/ui/komponen/komponen_siam.dart';
@@ -32,11 +33,16 @@ class _LmsPageState extends State<LmsPage> {
     final jumlahUnduh = _unduhan.values.where((v) => v).length;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('LMS')),
-      body: Container(
-        decoration: TemaSiam.latarGradien(context),
+      extendBodyBehindAppBar: true,
+      appBar: const GlassAppBar(title: Text('LMS')),
+      body: LatarSiam(
         child: ListView(
-          padding: const EdgeInsets.all(TemaSiam.tepiLayar),
+          padding: EdgeInsets.fromLTRB(
+            TemaSiam.tepiLayar,
+            MediaQuery.of(context).padding.top + kToolbarHeight + 16,
+            TemaSiam.tepiLayar,
+            120,
+          ),
           children: [
             KartuKacaSiam(
               child: Row(
@@ -72,10 +78,25 @@ class _LmsPageState extends State<LmsPage> {
               child: Row(
                 children: [
                   for (final mk in daftarMk) ...[
-                    ChoiceChip(
-                      label: Text(mk),
-                      selected: _filterMk == mk,
-                      onSelected: (_) => setState(() => _filterMk = mk),
+                    GlassButton.custom(
+                      useOwnLayer: true,
+                      height: 36,
+                      tintColor: _filterMk == mk
+                          ? TemaSiam.mariner.withValues(alpha: 0.28)
+                          : null,
+                      onTap: () => setState(() => _filterMk = mk),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        child: Text(
+                          mk,
+                          style: teks.labelMedium?.copyWith(
+                            fontWeight: _filterMk == mk
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                            color: _filterMk == mk ? TemaSiam.marinerTua : null,
+                          ),
+                        ),
+                      ),
                     ),
                     const SizedBox(width: 8),
                   ],

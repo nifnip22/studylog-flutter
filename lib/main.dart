@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:provider/provider.dart';
 
 import 'core/tema_siam.dart';
@@ -13,17 +14,22 @@ import 'ui/layar/lms/lms_page.dart';
 import 'ui/layar/pengaturan/pengaturan_page.dart';
 import 'viewmodels/laporan_view_model.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await LiquidGlassWidgets.initialize();
   runApp(
-    MultiProvider(
-      providers: [
-        ChangeNotifierProvider(create: (_) => CatatanStore()),
-        ChangeNotifierProvider(
-          create: (_) => LaporanViewModel(ReportRepository()),
-        ),
-        ChangeNotifierProvider(create: (_) => KrsViewModel()),
-      ],
-      child: const StudyLogApp(),
+    LiquidGlassWidgets.wrap(
+      adaptiveQuality: true,
+      child: MultiProvider(
+        providers: [
+          ChangeNotifierProvider(create: (_) => CatatanStore()),
+          ChangeNotifierProvider(
+            create: (_) => LaporanViewModel(ReportRepository()),
+          ),
+          ChangeNotifierProvider(create: (_) => KrsViewModel()),
+        ],
+        child: const StudyLogApp(),
+      ),
     ),
   );
 }
@@ -87,34 +93,37 @@ class _BerandaPageState extends State<BerandaPage> {
     ];
 
     return Scaffold(
+      extendBody: true,
       body: IndexedStack(index: _tab, children: halaman),
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: GlassTabBar.bottom(
         selectedIndex: _tab,
-        onDestinationSelected: (i) => setState(() => _tab = i),
-        destinations: const [
-          NavigationDestination(
+        onTabSelected: (i) => setState(() => _tab = i),
+        selectedIconColor: TemaSiam.mariner,
+        selectedLabelColor: TemaSiam.mariner,
+        tabs: const [
+          GlassTab(
             icon: Icon(CupertinoIcons.house),
-            selectedIcon: Icon(CupertinoIcons.house_fill),
+            activeIcon: Icon(CupertinoIcons.house_fill),
             label: 'Beranda',
           ),
-          NavigationDestination(
+          GlassTab(
             icon: Icon(CupertinoIcons.add_circled),
-            selectedIcon: Icon(CupertinoIcons.add_circled_solid),
+            activeIcon: Icon(CupertinoIcons.add_circled_solid),
             label: 'KRS',
           ),
-          NavigationDestination(
+          GlassTab(
             icon: Icon(CupertinoIcons.calendar),
-            selectedIcon: Icon(CupertinoIcons.calendar_today),
+            activeIcon: Icon(CupertinoIcons.calendar_today),
             label: 'Jadwal',
           ),
-          NavigationDestination(
+          GlassTab(
             icon: Icon(CupertinoIcons.collections),
-            selectedIcon: Icon(CupertinoIcons.collections_solid),
+            activeIcon: Icon(CupertinoIcons.collections_solid),
             label: 'LMS',
           ),
-          NavigationDestination(
+          GlassTab(
             icon: Icon(CupertinoIcons.settings),
-            selectedIcon: Icon(CupertinoIcons.settings_solid),
+            activeIcon: Icon(CupertinoIcons.settings_solid),
             label: 'Setting',
           ),
         ],

@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:provider/provider.dart';
 import 'package:studylog_flutter/core/tema_siam.dart';
 import 'package:studylog_flutter/data/siam_dummy_data.dart';
@@ -18,23 +19,36 @@ class EntriKrsPage extends StatelessWidget {
     final daftar = vm.penawaranTersaring;
 
     return Scaffold(
-      appBar: AppBar(
+      extendBodyBehindAppBar: true,
+      appBar: GlassAppBar(
         title: const Text('Entri KRS'),
         actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: FilledButton.tonalIcon(
-              onPressed: () => _bukaRingkasanSheet(context),
-              icon: const Icon(CupertinoIcons.bag_fill, size: 16),
-              label: Text('${vm.dipilih.length} MK'),
+          GlassButton.custom(
+            useOwnLayer: true,
+            height: 36,
+            onTap: () => _bukaRingkasanSheet(context),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(CupertinoIcons.bag_fill, size: 15, color: TemaSiam.mariner),
+                  const SizedBox(width: 6),
+                  Text('${vm.dipilih.length} MK', style: teks.labelMedium),
+                ],
+              ),
             ),
           ),
         ],
       ),
-      body: Container(
-        decoration: TemaSiam.latarGradien(context),
+      body: LatarSiam(
         child: ListView(
-          padding: const EdgeInsets.all(TemaSiam.tepiLayar),
+          padding: EdgeInsets.fromLTRB(
+            TemaSiam.tepiLayar,
+            MediaQuery.of(context).padding.top + kToolbarHeight + 16,
+            TemaSiam.tepiLayar,
+            120,
+          ),
           children: [
             KartuKacaSiam(
               child: Column(
@@ -77,17 +91,10 @@ class EntriKrsPage extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            TextField(
+            GlassSearchBar(
+              useOwnLayer: true,
+              placeholder: 'Cari kode, nama MK, hari, atau dosen...',
               onChanged: vm.setKataKunci,
-              decoration: InputDecoration(
-                hintText: 'Cari kode, nama mata kuliah, hari, atau dosen...',
-                prefixIcon: const Icon(CupertinoIcons.search),
-                filled: true,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(TemaSiam.radiusSedang),
-                  borderSide: BorderSide.none,
-                ),
-              ),
             ),
             const SizedBox(height: 16),
             for (final mk in daftar) ...[

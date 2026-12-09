@@ -26,11 +26,16 @@ class LayarKerangkaModul extends StatelessWidget {
   Widget build(BuildContext context) {
     final teks = Theme.of(context).textTheme;
     return Scaffold(
+      extendBodyBehindAppBar: true,
       appBar: AppBar(title: Text(judul)),
-      body: Container(
-        decoration: TemaSiam.latarGradien(context),
+      body: LatarSiam(
         child: ListView(
-          padding: const EdgeInsets.all(TemaSiam.tepiLayar),
+          padding: EdgeInsets.fromLTRB(
+            TemaSiam.tepiLayar,
+            MediaQuery.of(context).padding.top + kToolbarHeight + 12,
+            TemaSiam.tepiLayar,
+            120,
+          ),
           children: [
             KartuKacaSiam(
               child: Row(
