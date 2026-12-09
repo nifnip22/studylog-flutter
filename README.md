@@ -1,120 +1,74 @@
-# StudyLog
+# SIAM Mobile (StudyLog Remake)
 
-Aplikasi Android untuk mencatat materi perkuliahan tanpa bergantung pada internet. Catatan disimpan di perangkat menggunakan SQLite, sehingga tetap ada setelah aplikasi ditutup dan dibuka kembali.
+Aplikasi **SIAM Mobile** (Sistem Informasi Akademik Mahasiswa Universitas Mulia) yang dibangun dari perombakan besar **StudyLog** di branch `siam`. Seluruh fitur lama (**Catatan Perkuliahan** & **Laporan Fasilitas / Campus Report**) tetap dipertahankan, ditambah 12 modul akademik baru dengan antarmuka **Liquid Glass iOS 26** dan rendering engine **Impeller**.
 
-Proyek ini adalah tugas kelompok mata kuliah **Pemrograman Aplikasi Bergerak** (Program Studi Informatika, Universitas Mulia, kelas IFB5A), dikerjakan melalui **Workbook Praktikum 01 — Flutter Android**.
+## Fitur Utama
 
-## Fitur
+### Modul Baru (SIAM Mobile)
+- **Beranda Modular:** Ringkasan IPK, SKS Lulus, Jatah KRS, grid aksi cepat 4×2, sheet notifikasi akademik, dan kuliah terdekat.
+- **Entri KRS:** Pencarian mata kuliah, pemantauan batas SKS otomatis sesuai IPS, serta nonaktif otomatis (abu-abu) untuk mata kuliah yang bentrok jadwal.
+- **LMS:** Materi perkuliahan, filter per mata kuliah, dan daftar tugas.
+- **Lihat KRS, Lihat KHS & Rekap Nilai:** Transkrip nilai, IPS per semester, dan IPK kumulatif.
+- **Jadwal Kuliah, Jadwal Ujian & Kalender Akademik:** Jadwal mingguan, UTS/UAS, dan agenda kampus.
+- **KKP, KKN & Skripsi:** Pengecekan syarat SKS dan progres bimbingan.
+- **Pengaturan In-App:** Tema aplikasi, info penyimpanan lokal, dan profil mahasiswa.
 
-- Beranda dengan tombol menuju daftar catatan.
-- Daftar catatan diurutkan dari yang terbaru, lengkap dengan tampilan kosong, memuat data, dan pesan galat dengan tombol Coba lagi.
-- Tambah catatan (mata kuliah, judul, isi) dengan validasi: semua kolom wajib diisi.
-- Detail catatan beserta tanggal dibuat.
-- Ubah catatan.
-- Hapus catatan dengan dialog konfirmasi.
-- Penyimpanan lokal SQLite; berjalan sepenuhnya offline.
+### Fitur Lama (Dipertahankan)
+- **Catatan Perkuliahan:** Penyimpanan lokal SQLite secara offline.
+- **Laporan Fasilitas (Campus Report):** Pelaporan fasilitas kampus offline-first beserta sinkronisasi antrean.
 
-## Teknologi
+## Teknologi & Paket UI Remake
+- **Flutter & Dart** (`sdk: '>=3.9.2 <4.0.0'`), **Impeller** wajib aktif di Android (`AndroidManifest.xml`).
+- `liquid_glass_widgets` (`GlassTabBar.bottom`, `GlassAppBar`, `GlassSearchBar`, `GlassContainer.card`, `GlassButton`).
+- `adaptive_platform_ui`, `stupid_simple_sheet`, `cupertino_icons`.
+- `provider`, `sqflite`, `http`, `shared_preferences`.
 
-- Flutter dan Dart (Material 3)
-- `provider` untuk pengelolaan state (`ChangeNotifier`)
-- `sqflite` dan `path` untuk database SQLite lokal
-
-Arsitektur mengikuti alur berikut:
-
-```
-UI (screens) → ViewModel (ChangeNotifier) → Repository → DatabaseHelper (sqflite) → SQLite
-```
-
-## Prasyarat
-
-- Flutter SDK versi stabil (diuji dengan Flutter 3.47.8, channel stable)
-- Android SDK, serta emulator Android atau HP Android dengan USB debugging aktif
-- Git
-
-Periksa lingkungan dengan `flutter doctor`.
-
-## Instalasi dan Menjalankan
+## Instalasi & Menjalankan
 
 ```bash
 git clone https://github.com/nifnip22/studylog-flutter.git
 cd studylog-flutter
+git checkout siam
 flutter pub get
 flutter analyze
 flutter test
-flutter devices
 flutter run -d <ID_PERANGKAT_ANDROID>
 ```
 
-Gunakan ID perangkat Android dari hasil `flutter devices`.
-
-> **Penting:** jalankan aplikasi pada emulator atau HP Android. Jangan memilih target Chrome, Edge, atau Windows, karena paket `sqflite` pada proyek ini ditujukan untuk Android.
+> **Catatan:** Gunakan perangkat atau emulator Android (Impeller aktif).
 
 ## Struktur Proyek
 
-```
+```text
 lib/
   main.dart
-  models/catatan.dart
-  data/database_helper.dart
-  data/catatan_repository.dart
-  viewmodels/catatan_view_model.dart
-  screens/beranda_page.dart
-  screens/daftar_catatan_page.dart
-  screens/detail_catatan_page.dart
-  screens/form_catatan_page.dart
-test/catatan_model_test.dart
+  core/             # hasil.dart, aturan_akademik.dart, tema_siam.dart
+  data/             # siam_dummy_data.dart (+ repository & database lama)
+  models/           # model Catatan & Laporan
+  viewmodels/       # CatatanStore & LaporanViewModel
+  ui/
+    komponen/       # komponen_siam.dart, layar_kerangka_modul.dart
+    layar/
+      beranda/      # beranda_siam_page.dart
+      akademik/krs/ # entri_krs_page.dart, krs_view_model.dart
+      lms/          # lms_page.dart
+      jadwal/       # jadwal_kalender_page.dart
+      nilai/        # nilai_khs_page.dart
+      tugas_akhir/  # tugas_akhir_page.dart
+      pengaturan/   # pengaturan_page.dart
+  screens/          # layar StudyLog & Campus Report lama
+docs/blueprint/     # dokumen analisis, perancangan, & to-do list anggota
+test/               # unit test (14/14 passing)
 ```
 
-| Lapisan | File | Tanggung jawab |
-|---|---|---|
-| Model | `models/catatan.dart` | Objek `Catatan` dan konversi `toMap()` / `fromMap()` |
-| Data | `data/database_helper.dart` | Membuka database `studylog.db` dan membuat tabel pada `onCreate` |
-| Data | `data/catatan_repository.dart` | Operasi `semua()`, `tambah()`, `ubah()`, `hapus()` |
-| ViewModel | `viewmodels/catatan_view_model.dart` | Menyimpan daftar, status memuat, dan galat; memuat ulang setelah setiap perubahan |
-| UI | `screens/*.dart` | Beranda, daftar, detail dan hapus, form tambah/ubah |
+## Anggota Tim & Pembagian Kontribusi (60 / 10 / 10 / 10 / 10)
 
-## Skema Database
+| Nama | NIM | Porsi | Kontribusi |
+|---|---|---|---|
+| **Muhammad Rengga Wicaksono** | 2411044 | 60% (Lead) | Fondasi arsitektur (`core`, `data`, `komponen_siam`), UI Remake Liquid Glass iOS 26, Beranda, Entri KRS, LMS, navigasi 5 tab, blueprint & presentasi |
+| **Hanif Ahmad** | 2411098 | 10% | Modul Jadwal Kuliah, Jadwal Ujian & Kalender Akademik (`lib/ui/layar/jadwal/`) |
+| **Andi Ahmad Harun Arrasyid** | 2411011 | 10% | Modul Lihat KRS, Lihat KHS & Rekap Nilai (`lib/ui/layar/nilai/`) |
+| **Syanov Nur Rahmat** | 2411056 | 10% | Modul KKP, KKN & Skripsi (`lib/ui/layar/tugas_akhir/`) |
+| **Jud Son Phangestu** | 2411090 | 10% | Modul Pengaturan In-App & pemeliharaan modul StudyLog lama (`lib/ui/layar/pengaturan/`) |
 
-Tabel `catatan`:
-
-| Kolom | Tipe | Aturan |
-|---|---|---|
-| `id` | INTEGER | PRIMARY KEY AUTOINCREMENT |
-| `mata_kuliah` | TEXT | NOT NULL |
-| `judul` | TEXT | NOT NULL |
-| `isi` | TEXT | NOT NULL |
-| `tanggal` | TEXT | NOT NULL, format ISO 8601 |
-
-Skema dibuat satu kali saat database pertama dibuat. Perubahan struktur tabel setelah aplikasi terpasang memerlukan strategi migrasi (versi database).
-
-## Pengujian
-
-- **Otomatis:** `flutter test` menjalankan `test/catatan_model_test.dart`, yang memeriksa konversi model ke Map dan sebaliknya.
-- **Manual:** skenario CRUD T1–T7 (tambah, baca, ubah, hapus batal, hapus setuju, data bertahan setelah restart, validasi) beserta bukti screenshot didokumentasikan pada Workbook Praktikum 01.
-
-Perangkat uji: Xiaomi Poco X6 Pro 5G (2311DRK48G), Android 16 (API 36).
-
-## Pengembangan Bertahap
-
-Proyek dikembangkan melalui tiga checkpoint pada workbook:
-
-1. **M1** — form interaktif: `StatefulWidget`, `Form`, validator, `setState`.
-2. **M2** — navigasi multi-layar dan state lintas layar dengan `Navigator` dan `Provider` (data di memori).
-3. **M3** — SQLite, repository, ViewModel, dan CRUD dengan data permanen.
-
-Kode pada branch `main` merupakan checkpoint **M3**.
-
-## Anggota dan Kontribusi
-
-| Nama | NIM | Kontribusi |
-|---|---|---|
-| Hanif Ahmad | 2411098 | Koordinator: pembuatan repo dan proyek, persiapan alat (Bab 2), dokumen gabungan, README, penyusunan dan pengumpulan akhir |
-| Andi Ahmad Harun Arrasyid | 2411011 | M1 (form interaktif), pengujian dan dokumentasi Bab 3 |
-| Jud Son Phangestu | 2411090 | M2 (navigasi dan state), pengujian dan dokumentasi Bab 4 |
-| Muhammad Rengga Wicaksono | 2411044 | M3 sisi data (model, database helper, repository), `flutter analyze` dan `flutter test`, logbook debugging |
-| Syanov Nur Rahmat | 2411056 | M3 sisi UI dan pengujian CRUD T1–T7, video demo |
-
-## Sumber Kode
-
-Kode checkpoint M1–M3 berasal dari paket pembelajaran StudyLog yang disediakan dosen pengampu. Kelompok menjalankan, menguji pada perangkat Android, dan mendokumentasikannya.
+Panduan pengerjaan untuk 4 anggota tersedia di `docs/blueprint/12-todolist-anggota.md`.
