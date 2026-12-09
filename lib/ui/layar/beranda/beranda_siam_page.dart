@@ -13,8 +13,9 @@ import 'package:studylog_flutter/ui/layar/pengaturan/pengaturan_page.dart';
 import 'package:studylog_flutter/ui/layar/tugas_akhir/tugas_akhir_page.dart';
 
 /// Beranda utama SIAM Mobile (milik Rengga — 60%).
-/// Menampilkan ringkasan mahasiswa, kartu Liquid Glass hero, pintasan 12 fitur
-/// baru + 2 fitur lama (Catatan Kuliah & Laporan Fasilitas).
+/// Desain bersih & ringan ala iOS: 1 kartu kaca hero (IPK/SKS),
+/// grid aksi cepat 4x2 dengan animasi spring ringan, jadwal terdekat,
+/// dan akses modul StudyLog lama.
 class BerandaSiamPage extends StatelessWidget {
   final VoidCallback onBukaCatatan;
   final VoidCallback onBukaLaporan;
@@ -30,27 +31,14 @@ class BerandaSiamPage extends StatelessWidget {
     final mhs = SiamDummyData.mahasiswa;
     final teks = Theme.of(context).textTheme;
     final batasSks = AturanAkademik.batasSksDariIps(SiamDummyData.ipsTerakhir);
+    final jadwalHariIni = SiamDummyData.penawaranKrs.first;
 
-    final daftarModul = <_ItemModul>[
-      _ItemModul('Entri KRS', 'Pilih MK & cek bentrok', CupertinoIcons.add_circled_solid, () {
-        Navigator.push(context, MaterialPageRoute(builder: (_) => const EntriKrsPage()));
-      }),
-      _ItemModul('KRS, KHS & Nilai', 'Transkrip & IPK', CupertinoIcons.doc_chart_fill, () {
-        Navigator.push(context, MaterialPageRoute(builder: (_) => const NilaiKhsPage()));
-      }),
-      _ItemModul('Jadwal & Kalender', 'Kuliah, UAS & agenda', CupertinoIcons.calendar, () {
-        Navigator.push(context, MaterialPageRoute(builder: (_) => const JadwalKalenderPage()));
-      }),
-      _ItemModul('LMS', 'Materi & tugas kuliah', CupertinoIcons.collections_solid, () {
-        Navigator.push(context, MaterialPageRoute(builder: (_) => const LmsPage()));
-      }),
-      _ItemModul('KKP, KKN & Skripsi', 'Syarat & bimbingan', CupertinoIcons.book_solid, () {
-        Navigator.push(context, MaterialPageRoute(builder: (_) => const TugasAkhirPage()));
-      }),
-      _ItemModul('Pengaturan', 'Tema, cache & info', CupertinoIcons.settings_solid, () {
-        Navigator.push(context, MaterialPageRoute(builder: (_) => const PengaturanPage()));
-      }),
-    ];
+    void bukaHalaman(Widget halaman) {
+      Navigator.push(
+        context,
+        CupertinoPageRoute(builder: (_) => halaman),
+      );
+    }
 
     return LatarSiam(
       child: SafeArea(
@@ -58,11 +46,12 @@ class BerandaSiamPage extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(
             TemaSiam.tepiLayar,
-            TemaSiam.tepiLayar,
+            14,
             TemaSiam.tepiLayar,
             120,
           ),
           children: [
+            // Header ringkas + tombol Notifikasi & Profil
             Row(
               children: [
                 Expanded(
@@ -71,7 +60,7 @@ class BerandaSiamPage extends StatelessWidget {
                     children: [
                       Text(
                         'SIAM Mobile',
-                        style: teks.labelLarge?.copyWith(
+                        style: teks.labelMedium?.copyWith(
                           color: TemaSiam.mariner,
                           fontWeight: FontWeight.w700,
                         ),
@@ -89,133 +78,185 @@ class BerandaSiamPage extends StatelessWidget {
                     ],
                   ),
                 ),
-                CircleAvatar(
-                  radius: 22,
-                  backgroundColor: TemaSiam.mariner,
-                  child: Text(
-                    mhs.nama.substring(0, 1),
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
+                _TombolIkonRingan(
+                  ikon: CupertinoIcons.bell_fill,
+                  warna: TemaSiam.mariner,
+                  badge: true,
+                  onTap: () => _bukaNotifikasi(context),
+                ),
+                const SizedBox(width: 8),
+                _TombolIkonRingan(
+                  ikon: CupertinoIcons.person_fill,
+                  warna: TemaSiam.marinerTua,
+                  onTap: () => bukaHalaman(const PengaturanPage()),
                 ),
               ],
             ),
             const SizedBox(height: 18),
-            // Satu-satunya lapisan Liquid Glass di layar ini (NF-UI-01).
+
+            // 1-satunya KartuKacaSiam di Beranda: Ringkasan Akademik
             KartuKacaSiam(
+              padding: const EdgeInsets.all(18),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    mhs.statusAktif,
-                    style: teks.labelMedium?.copyWith(
-                      color: TemaSiam.marinerTua,
-                      fontWeight: FontWeight.w700,
-                    ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: TemaSiam.hijau.withValues(alpha: 0.16),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          mhs.statusAktif,
+                          style: teks.labelSmall?.copyWith(
+                            color: TemaSiam.hijau,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        'Angkatan ${mhs.angkatan}',
+                        style: teks.labelSmall,
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 14),
                   Row(
                     children: [
-                      _StatMini(label: 'IPK', nilai: SiamDummyData.ipk.toStringAsFixed(2)),
-                      _StatMini(label: 'SKS Lulus', nilai: '${SiamDummyData.sksDitempuh}/${AturanAkademik.targetSksLulus}'),
-                      _StatMini(label: 'Jatah KRS', nilai: '$batasSks SKS'),
+                      _StatHero(
+                        label: 'IPK',
+                        nilai: SiamDummyData.ipk.toStringAsFixed(2),
+                        aksen: true,
+                      ),
+                      _StatHero(
+                        label: 'SKS Lulus',
+                        nilai:
+                            '${SiamDummyData.sksDitempuh}/${AturanAkademik.targetSksLulus}',
+                      ),
+                      _StatHero(
+                        label: 'Jatah KRS',
+                        nilai: '$batasSks SKS',
+                      ),
                     ],
                   ),
                 ],
               ),
             ),
+            const SizedBox(height: 18),
+
+            // Grid 4x2 Layanan Akademik yang bersih & ringan
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                _AksiCepat(
+                  ikon: CupertinoIcons.add_circled_solid,
+                  warna: TemaSiam.hijau,
+                  label: 'Entri KRS',
+                  onTap: () => bukaHalaman(const EntriKrsPage()),
+                ),
+                _AksiCepat(
+                  ikon: CupertinoIcons.doc_chart_fill,
+                  warna: TemaSiam.mariner,
+                  label: 'KRS & KHS',
+                  onTap: () => bukaHalaman(const NilaiKhsPage()),
+                ),
+                _AksiCepat(
+                  ikon: CupertinoIcons.calendar,
+                  warna: Colors.orange,
+                  label: 'Jadwal',
+                  onTap: () => bukaHalaman(const JadwalKalenderPage()),
+                ),
+                _AksiCepat(
+                  ikon: CupertinoIcons.collections_solid,
+                  warna: Colors.indigo,
+                  label: 'LMS',
+                  onTap: () => bukaHalaman(const LmsPage()),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                _AksiCepat(
+                  ikon: CupertinoIcons.book_solid,
+                  warna: Colors.deepPurple,
+                  label: 'KKP / Skripsi',
+                  onTap: () => bukaHalaman(const TugasAkhirPage()),
+                ),
+                _AksiCepat(
+                  ikon: CupertinoIcons.settings_solid,
+                  warna: Colors.blueGrey,
+                  label: 'Pengaturan',
+                  onTap: () => bukaHalaman(const PengaturanPage()),
+                ),
+                _AksiCepat(
+                  ikon: CupertinoIcons.doc_text_fill,
+                  warna: TemaSiam.marinerTua,
+                  label: 'Catatan',
+                  onTap: onBukaCatatan,
+                ),
+                _AksiCepat(
+                  ikon: CupertinoIcons.exclamationmark_triangle_fill,
+                  warna: TemaSiam.merah,
+                  label: 'Lapor',
+                  onTap: onBukaLaporan,
+                ),
+              ],
+            ),
             const SizedBox(height: 22),
+
+            // Kuliah Terdekat
             Text(
-              'Layanan Akademik',
+              'Kuliah Terdekat',
               style: teks.titleMedium?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: TemaSiam.antarKartu),
-            GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: daftarModul.length,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                mainAxisSpacing: TemaSiam.antarKartu,
-                crossAxisSpacing: TemaSiam.antarKartu,
-                childAspectRatio: 1.45,
-              ),
-              itemBuilder: (context, index) {
-                final m = daftarModul[index];
-                return KartuDaftarSiam(
-                  onTap: m.onTap,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Icon(m.ikon, color: TemaSiam.mariner, size: 24),
-                      Column(
+            _TileSpring(
+              onTap: () => bukaHalaman(const JadwalKalenderPage()),
+              child: KartuDaftarSiam(
+                child: Row(
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: TemaSiam.mariner.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: const Icon(
+                        CupertinoIcons.clock_fill,
+                        color: TemaSiam.mariner,
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            m.judul,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: teks.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                            jadwalHariIni.nama,
+                            style: teks.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
+                          const SizedBox(height: 2),
                           Text(
-                            m.subjudul,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                            '${jadwalHariIni.hari}, ${jadwalHariIni.jam} · ${jadwalHariIni.ruang}',
                             style: teks.bodySmall,
                           ),
                         ],
                       ),
-                    ],
-                  ),
-                );
-              },
-            ),
-            const SizedBox(height: 22),
-            Text(
-              'Fitur StudyLog (Dipertahankan)',
-              style: teks.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: TemaSiam.antarKartu),
-            KartuDaftarSiam(
-              onTap: onBukaCatatan,
-              child: const Row(
-                children: [
-                  Icon(CupertinoIcons.doc_text_fill, color: TemaSiam.mariner),
-                  SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Catatan Perkuliahan', style: TextStyle(fontWeight: FontWeight.w700)),
-                        Text('Simpan ringkasan materi tiap mata kuliah'),
-                      ],
                     ),
-                  ),
-                  Icon(CupertinoIcons.chevron_right, size: 18),
-                ],
-              ),
-            ),
-            const SizedBox(height: TemaSiam.antarKartu),
-            KartuDaftarSiam(
-              onTap: onBukaLaporan,
-              child: const Row(
-                children: [
-                  Icon(CupertinoIcons.exclamationmark_triangle_fill, color: TemaSiam.merah),
-                  SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Laporan Fasilitas (Campus Report)', style: TextStyle(fontWeight: FontWeight.w700)),
-                        Text('Lapor kerusakan ruang & fasilitas kampus offline-first'),
-                      ],
-                    ),
-                  ),
-                  Icon(CupertinoIcons.chevron_right, size: 18),
-                ],
+                    const Icon(CupertinoIcons.chevron_right, size: 18),
+                  ],
+                ),
               ),
             ),
           ],
@@ -223,12 +264,69 @@ class BerandaSiamPage extends StatelessWidget {
       ),
     );
   }
+
+  void _bukaNotifikasi(BuildContext context) {
+    final teks = Theme.of(context).textTheme;
+    final agenda = SiamDummyData.kalenderAkademik.take(3).toList();
+    bukaLembarSiam(
+      context: context,
+      builder: (_) => Padding(
+        padding: const EdgeInsets.all(TemaSiam.tepiLayar),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Notifikasi Akademik',
+              style: teks.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 12),
+            for (final item in agenda) ...[
+              KartuDaftarSiam(
+                padding: const EdgeInsets.all(14),
+                child: Row(
+                  children: [
+                    const Icon(
+                      CupertinoIcons.bell_circle_fill,
+                      color: TemaSiam.mariner,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            item.judul,
+                            style: teks.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          Text(item.tanggal, style: teks.bodySmall),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
 }
 
-class _StatMini extends StatelessWidget {
+class _StatHero extends StatelessWidget {
   final String label;
   final String nilai;
-  const _StatMini({required this.label, required this.nilai});
+  final bool aksen;
+
+  const _StatHero({
+    required this.label,
+    required this.nilai,
+    this.aksen = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -241,7 +339,10 @@ class _StatMini extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             nilai,
-            style: teks.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+            style: teks.titleLarge?.copyWith(
+              fontWeight: FontWeight.w800,
+              color: aksen ? TemaSiam.mariner : null,
+            ),
           ),
         ],
       ),
@@ -249,10 +350,128 @@ class _StatMini extends StatelessWidget {
   }
 }
 
-class _ItemModul {
-  final String judul;
-  final String subjudul;
+class _TombolIkonRingan extends StatelessWidget {
   final IconData ikon;
+  final Color warna;
+  final bool badge;
   final VoidCallback onTap;
-  const _ItemModul(this.judul, this.subjudul, this.ikon, this.onTap);
+
+  const _TombolIkonRingan({
+    required this.ikon,
+    required this.warna,
+    this.badge = false,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return _TileSpring(
+      onTap: onTap,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: warna.withValues(alpha: 0.14),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(ikon, color: warna, size: 20),
+          ),
+          if (badge)
+            Positioned(
+              right: 2,
+              top: 2,
+              child: Container(
+                width: 9,
+                height: 9,
+                decoration: const BoxDecoration(
+                  color: TemaSiam.merah,
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AksiCepat extends StatelessWidget {
+  final IconData ikon;
+  final Color warna;
+  final String label;
+  final VoidCallback onTap;
+
+  const _AksiCepat({
+    required this.ikon,
+    required this.warna,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final teks = Theme.of(context).textTheme;
+    return Expanded(
+      child: _TileSpring(
+        onTap: onTap,
+        child: Column(
+          children: [
+            Container(
+              width: 54,
+              height: 54,
+              decoration: BoxDecoration(
+                color: warna.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: Icon(ikon, color: warna, size: 24),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: teks.labelSmall?.copyWith(fontWeight: FontWeight.w600),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TileSpring extends StatefulWidget {
+  final Widget child;
+  final VoidCallback onTap;
+
+  const _TileSpring({required this.child, required this.onTap});
+
+  @override
+  State<_TileSpring> createState() => _TileSpringState();
+}
+
+class _TileSpringState extends State<_TileSpring> {
+  bool _ditekan = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTapDown: (_) => setState(() => _ditekan = true),
+      onTapUp: (_) {
+        setState(() => _ditekan = false);
+        widget.onTap();
+      },
+      onTapCancel: () => setState(() => _ditekan = false),
+      child: AnimatedScale(
+        scale: _ditekan ? 0.92 : 1.0,
+        duration: const Duration(milliseconds: 140),
+        curve: Curves.easeOutBack,
+        child: widget.child,
+      ),
+    );
+  }
 }
