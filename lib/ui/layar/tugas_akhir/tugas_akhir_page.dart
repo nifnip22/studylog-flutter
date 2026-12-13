@@ -47,7 +47,6 @@ class TugasAkhirPage extends StatelessWidget {
                     bukaLembarSiam<void>(
                       context: context,
                       builder: (lembarContext) {
-                        // PERBAIKAN 2: Material menghilangkan teks merah
                         return Align(
                           alignment: Alignment.bottomCenter,
                           child: Material(
@@ -86,7 +85,6 @@ class TugasAkhirPage extends StatelessWidget {
                                         width: double.infinity,
                                         child: ElevatedButton(
                                           onPressed: () {
-                                            // PERBAIKAN 3: tutup lembar dulu
                                             Navigator.pop(lembarContext);
                                             ScaffoldMessenger.of(
                                               context,
