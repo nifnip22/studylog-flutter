@@ -19,7 +19,6 @@ class TugasAkhirPage extends StatelessWidget {
       ),
       body: LatarSiam(
         child: SafeArea(
-          // PERBAIKAN 1: kartu tidak tertimpa AppBar
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
