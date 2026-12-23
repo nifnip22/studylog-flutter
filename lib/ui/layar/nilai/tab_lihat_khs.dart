@@ -321,7 +321,7 @@ class _GrafikIpsSemester extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           SizedBox(
-            height: 132,
+            height: 140,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
