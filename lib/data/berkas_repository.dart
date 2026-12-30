@@ -228,6 +228,13 @@ class BerkasRepository {
         return 'image/jpeg';
       case '.png':
         return 'image/png';
+      case '.webp':
+        return 'image/webp';
+      case '.gif':
+        return 'image/gif';
+      case '.heic':
+      case '.heif':
+        return 'image/heic';
       case '.pdf':
         return 'application/pdf';
       default:

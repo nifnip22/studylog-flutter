@@ -233,6 +233,7 @@ class _PendengarNotifikasiState extends State<PendengarNotifikasi> {
   }
 
   Future<void> _mulai() async {
+    await NotifikasiService.instans.tampilkanBelumDibaca(widget.nim);
     await NotifikasiService.instans.mulai(widget.nim);
     _langganan = NotifikasiService.instans.aliran.listen((item) {
       if (mounted) tampilkanNotifikasiMasuk(context, item);

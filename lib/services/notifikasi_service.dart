@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'package:studylog_flutter/services/notifikasi_lokal.dart';
+
 /// Satu notifikasi masuk untuk mahasiswa.
 class NotifikasiItem {
   final int id;
@@ -94,6 +96,35 @@ class NotifikasiService {
           },
         )
         .subscribe();
+  }
+
+  /// Notifikasi yang masuk selagi aplikasi tertutup diambil dari tabel, lalu
+  /// diteruskan ke tray sistem dan ditandai sudah dibaca.
+  Future<void> tampilkanBelumDibaca(String nim) async {
+    try {
+      final klien = Supabase.instance.client;
+      final baris = await klien
+          .from('notifikasi')
+          .select()
+          .eq('nim', nim)
+          .eq('dibaca', false)
+          .order('id', ascending: true)
+          .limit(10);
+      for (final b in baris) {
+        final item = NotifikasiItem.dariBaris(b);
+        await NotifikasiLokal.instans.tampilkan(
+          id: 50000 + (item.id % 40000),
+          judul: item.judul,
+          isi: item.isi,
+        );
+        await klien
+            .from('notifikasi')
+            .update({'dibaca': true})
+            .eq('id', item.id);
+      }
+    } catch (_) {
+      // Tanpa jaringan: notifikasi lama akan diambil lagi saat aplikasi dibuka.
+    }
   }
 
   Future<void> berhenti() async {

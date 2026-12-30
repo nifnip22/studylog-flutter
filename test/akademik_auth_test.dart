@@ -5,22 +5,27 @@ import 'package:studylog_flutter/services/penyimpan_sesi.dart';
 import 'package:studylog_flutter/viewmodels/auth_store.dart';
 
 class _SesiMemori implements PenyimpanSesi {
-  String? token;
+  SesiTersimpan? sesi;
+
+  String? get token => sesi?.token;
 
   @override
-  Future<String?> baca() async => token;
+  Future<SesiTersimpan?> baca() async => sesi;
 
   @override
-  Future<void> simpan(String nilai) async => token = nilai;
+  Future<void> simpan(SesiTersimpan nilai) async => sesi = nilai;
 
   @override
-  Future<void> hapus() async => token = null;
+  Future<void> hapus() async => sesi = null;
 }
 
 /// Auth palsu: hanya menerima NIM demo + sandi benar, sisanya ditolak.
 class _AuthPalsu implements AkademikApi {
   static const String nimDemo = '2311102441054';
   static const String sandiDemo = 'siam123';
+
+  /// True = server tidak terjangkau (luring).
+  bool luring = false;
 
   @override
   Future<Map<String, Object?>?> masuk(String nim, String sandi) async {
@@ -36,6 +41,7 @@ class _AuthPalsu implements AkademikApi {
 
   @override
   Future<Map<String, Object?>?> cekSesi(String token) async {
+    if (luring) return <String, Object?>{'jaringanGagal': true};
     if (token == 'tok-uji') {
       return <String, Object?>{'nim': nimDemo, 'nama': 'Rengga Pratama'};
     }
@@ -167,7 +173,12 @@ void main() {
     });
 
     test('muat memakai token tersimpan yang masih sah', () async {
-      final penyimpan = _SesiMemori()..token = 'tok-uji';
+      final penyimpan = _SesiMemori()
+        ..sesi = const SesiTersimpan(
+          token: 'tok-uji',
+          nim: '2311102441054',
+          nama: 'Rengga Pratama',
+        );
       final store = AuthStore(api: _AuthPalsu(), penyimpan: penyimpan);
 
       await store.muat();
@@ -176,13 +187,33 @@ void main() {
     });
 
     test('token kedaluwarsa dibuang saat muat', () async {
-      final penyimpan = _SesiMemori()..token = 'tok-basi';
+      final penyimpan = _SesiMemori()
+        ..sesi = const SesiTersimpan(token: 'tok-basi');
       final store = AuthStore(api: _AuthPalsu(), penyimpan: penyimpan);
 
       await store.muat();
       expect(store.sudahMasuk, isFalse);
       expect(penyimpan.token, isNull);
     });
+
+    test(
+      'luring: sesi tersimpan tetap dipakai saat server tak terjangkau',
+      () async {
+        final penyimpan = _SesiMemori()
+          ..sesi = const SesiTersimpan(
+            token: 'tok-uji',
+            nim: '2311102441054',
+            nama: 'Rengga Pratama',
+          );
+        final api = _AuthPalsu()..luring = true;
+        final store = AuthStore(api: api, penyimpan: penyimpan);
+
+        await store.muat();
+        expect(store.sudahMasuk, isTrue);
+        expect(store.nim, '2311102441054');
+        expect(penyimpan.token, 'tok-uji');
+      },
+    );
 
     test(
       'tanpa api, store langsung siap supaya tes tidak butuh jaringan',

@@ -284,7 +284,8 @@ class SupabaseAkademik implements AkademikApi {
       }
       return null;
     } catch (_) {
-      return null;
+      // Tidak bisa menghubungi server (luring) ≠ token ditolak.
+      return <String, Object?>{'jaringanGagal': true};
     }
   }
 

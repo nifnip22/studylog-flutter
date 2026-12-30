@@ -24,18 +24,8 @@ class SiamRepository {
 
   /// Mengembalikan true bila data terbaru berasal dari jaringan.
   Future<bool> segarkan() async {
-    // Satu payload disimpan utuh di akademik_cache; mode pesawat memakai salinan ini.
-    final isi = await _api.ambilAkademik();
-    if (isi != null) {
-      final waktu = DateTime.now().toIso8601String();
-      SiamDummyData.gantiDari(isi, waktu: waktu);
-      try {
-        await _simpanCache(isi, waktu);
-      } catch (_) {
-        // Gagal menulis cache tidak boleh membatalkan data yang sudah tampil.
-      }
-      return true;
-    }
+    // Cache dipakai lebih dulu supaya layar terisi tanpa menunggu jaringan
+    // (mode pesawat: cache sudah tampil sebelum permintaan jaringan menyerah).
     try {
       final cache = await _bacaCache();
       if (cache != null) {
@@ -44,7 +34,23 @@ class SiamRepository {
     } catch (_) {
       // Cache rusak/tidak ada: biarkan data contoh yang terpasang.
     }
-    return false;
+
+    Map<String, Object?>? isi;
+    try {
+      isi = await _api.ambilAkademik().timeout(const Duration(seconds: 4));
+    } catch (_) {
+      isi = null;
+    }
+    if (isi == null) return false;
+
+    final waktu = DateTime.now().toIso8601String();
+    SiamDummyData.gantiDari(isi, waktu: waktu);
+    try {
+      await _simpanCache(isi, waktu);
+    } catch (_) {
+      // Gagal menulis cache tidak boleh membatalkan data yang sudah tampil.
+    }
+    return true;
   }
 
   Future<void> _simpanCache(Map<String, Object?> isi, String waktu) async {

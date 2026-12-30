@@ -36,15 +36,32 @@ class AuthStore extends ChangeNotifier {
       notifyListeners();
       return;
     }
-    final token = await _penyimpan?.baca();
-    if (token != null) {
-      final sesi = await api.cekSesi(token);
-      if (sesi != null) {
-        _token = token;
+    final tersimpan = await _penyimpan?.baca();
+    if (tersimpan != null) {
+      Map<String, Object?>? sesi;
+      try {
+        // Batas waktu: saat luring panggilan RPC bisa menggantung lama.
+        sesi = await api
+            .cekSesi(tersimpan.token)
+            .timeout(const Duration(seconds: 4));
+      } catch (_) {
+        sesi = <String, Object?>{'jaringanGagal': true};
+      }
+      final jaringanGagal = sesi != null && sesi['jaringanGagal'] == true;
+      if (jaringanGagal) {
+        // Luring (mode pesawat): percayai sesi tersimpan agar aplikasi tetap
+        // bisa dibuka dan menampilkan data dari cache SQLite.
+        _token = tersimpan.token;
+        _nim = tersimpan.nim;
+        _nama = tersimpan.nama;
+        _sudahMasuk = true;
+      } else if (sesi != null) {
+        _token = tersimpan.token;
         _nim = '${sesi['nim']}';
         _nama = '${sesi['nama']}';
         _sudahMasuk = true;
       } else {
+        // Server menolak token (kedaluwarsa/dihapus): minta login ulang.
         await _penyimpan?.hapus();
       }
     }
@@ -69,7 +86,9 @@ class AuthStore extends ChangeNotifier {
     _nim = '${isi['nim']}';
     _nama = '${isi['nama']}';
     _sudahMasuk = true;
-    await _penyimpan?.simpan(_token!);
+    await _penyimpan?.simpan(
+      SesiTersimpan(token: _token!, nim: _nim, nama: _nama),
+    );
     notifyListeners();
     return null;
   }

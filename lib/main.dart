@@ -12,6 +12,7 @@ import 'screens/laporan/laporan_fasilitas_page.dart';
 import 'services/akademik_api.dart';
 import 'services/supabase_akademik.dart';
 import 'services/supabase_konfig.dart';
+import 'services/notifikasi_lokal.dart';
 import 'services/penyimpan_sesi.dart';
 import 'services/penyimpan_tema.dart';
 import 'ui/komponen/komponen_siam.dart';
@@ -34,9 +35,16 @@ Future<void> main() async {
   // Data akademik diambil dari Supabase sebelum frame pertama; bila jaringan
   // mati, entri cache SQLite terakhir yang dipakai.
   try {
-    await SiamRepository().segarkan().timeout(const Duration(seconds: 6));
+    await SiamRepository().segarkan().timeout(const Duration(seconds: 8));
   } catch (_) {
     // Tanpa jaringan dan tanpa cache: layar memakai data contoh bawaan.
+  }
+  // Notifikasi tray + penjadwalan pengingat deadline (tetap bunyi walau app mati).
+  try {
+    await NotifikasiLokal.instans.inisialisasi();
+    await NotifikasiLokal.instans.jadwalkanPengingat();
+  } catch (_) {
+    // Izin notifikasi ditolak / perangkat tidak mendukung: lanjut saja.
   }
   runApp(
     LiquidGlassWidgets.wrap(
