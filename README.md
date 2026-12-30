@@ -1,73 +1,174 @@
-# SIAM Mobile (StudyLog Remake)
+# SIAM Mobile — StudyLog Remake
 
-Aplikasi **SIAM Mobile** (Sistem Informasi Akademik Mahasiswa Universitas Mulia) yang dibangun dari perombakan besar **StudyLog** di branch `main`. Seluruh fitur lama (**Catatan Perkuliahan** & **Laporan Fasilitas / Campus Report**) tetap dipertahankan, ditambah 12 modul akademik baru dengan antarmuka **Liquid Glass iOS 26** dan rendering engine **Impeller**.
+**Sistem Informasi Akademik Mahasiswa Universitas Mulia**
+
+SIAM Mobile merupakan aplikasi sistem informasi akademik berbasis Flutter yang dikembangkan melalui pengembangan ulang (*major remake*) dari proyek StudyLog.
+
+Proyek ini bertujuan menghadirkan pengalaman penggunaan sistem informasi akademik yang lebih modern, terintegrasi, dan mudah digunakan oleh mahasiswa Universitas Mulia.
+
+Pengembangan dilakukan dengan mempertahankan fitur utama StudyLog sebelumnya, sekaligus memperluas fungsionalitas aplikasi melalui penambahan modul akademik dan pembaruan antarmuka menggunakan pendekatan desain Liquid Glass yang terinspirasi dari iOS 26.
 
 ## Fitur Utama
 
-### Modul Baru (SIAM Mobile)
-- **Beranda Modular:** Ringkasan IPK, SKS Lulus, Jatah KRS, grid aksi cepat 4×2, sheet notifikasi akademik, dan kuliah terdekat.
-- **Entri KRS:** Pencarian mata kuliah, pemantauan batas SKS otomatis sesuai IPS, serta nonaktif otomatis (abu-abu) untuk mata kuliah yang bentrok jadwal.
-- **LMS:** Materi perkuliahan, filter per mata kuliah, dan daftar tugas.
-- **Lihat KRS, Lihat KHS & Rekap Nilai:** Transkrip nilai, IPS per semester, dan IPK kumulatif.
-- **Jadwal Kuliah, Jadwal Ujian & Kalender Akademik:** Jadwal mingguan, UTS/UAS, dan agenda kampus.
-- **KKP, KKN & Skripsi:** Pengecekan syarat SKS dan progres bimbingan.
-- **Pengaturan In-App:** Tema aplikasi, info penyimpanan lokal, dan profil mahasiswa.
+### 1. Modul Akademik SIAM Mobile
 
-### Fitur Lama (Dipertahankan)
-- **Catatan Perkuliahan:** Penyimpanan lokal SQLite secara offline.
-- **Laporan Fasilitas (Campus Report):** Pelaporan fasilitas kampus offline-first beserta sinkronisasi antrean.
+- **Beranda Modular:** Menampilkan ringkasan IPK, SKS lulus, jatah KRS, aksi cepat, notifikasi akademik, dan informasi perkuliahan terdekat.
+- **Entri KRS:** Pencarian mata kuliah, pemantauan batas SKS berdasarkan IPS, serta identifikasi bentrok jadwal secara otomatis.
+- **Learning Management System (LMS):** Akses materi perkuliahan, filter berdasarkan mata kuliah, dan daftar tugas.
+- **Informasi Akademik:** Melihat KRS, KHS, rekap nilai, transkrip, IPS per semester, dan IPK kumulatif.
+- **Jadwal Akademik:** Jadwal kuliah mingguan, jadwal ujian UTS/UAS, dan kalender akademik.
+- **Tugas Akhir:** Informasi dan pemantauan persyaratan KKP, KKN, dan skripsi.
+- **Pengaturan:** Pengelolaan tema aplikasi, informasi penyimpanan lokal, dan profil mahasiswa.
 
-## Teknologi & Paket UI Remake
-- **Flutter & Dart** (`sdk: '>=3.9.2 <4.0.0'`), **Impeller** wajib aktif di Android (`AndroidManifest.xml`).
-- `liquid_glass_widgets` (`GlassTabBar.bottom`, `GlassAppBar`, `GlassSearchBar`, `GlassContainer.card`, `GlassButton`).
-- `adaptive_platform_ui`, `stupid_simple_sheet`, `cupertino_icons`.
-- `provider`, `sqflite`, `http`, `shared_preferences`.
+### 2. Fitur StudyLog Sebelumnya
 
-## Instalasi & Menjalankan
+Fitur yang sudah tersedia pada StudyLog tetap dipertahankan dalam pengembangan SIAM Mobile.
+
+- **Catatan Perkuliahan:** Pencatatan aktivitas dan materi perkuliahan dengan penyimpanan lokal SQLite sehingga dapat digunakan secara offline.
+- **Laporan Fasilitas (Campus Report):** Fasilitas pelaporan kondisi dan permasalahan fasilitas kampus dengan pendekatan offline-first dan sinkronisasi antrean laporan.
+
+## Teknologi yang Digunakan
+
+### Framework dan Bahasa
+
+- Flutter
+- Dart (`>=3.9.2 <4.0.0`)
+
+### Antarmuka dan Desain
+
+- `liquid_glass_widgets`
+- `adaptive_platform_ui`
+- `stupid_simple_sheet`
+- `cupertino_icons`
+
+### State Management dan Penyimpanan
+
+- `provider`
+- `sqflite`
+- `shared_preferences`
+
+### Komunikasi Data
+
+- `http`
+
+### Rendering
+
+- Impeller sebagai rendering engine pada Android.
+
+## Instalasi dan Menjalankan Aplikasi
+
+### Persyaratan
+
+Pastikan perangkat pengembangan telah memiliki:
+
+- Flutter SDK yang kompatibel.
+- Dart SDK.
+- Android SDK.
+- Perangkat Android atau emulator yang mendukung rendering Impeller.
+
+### Langkah Instalasi
 
 ```bash
 git clone https://github.com/nifnip22/studylog-flutter.git
+
 cd studylog-flutter
+
 flutter pub get
+```
+
+### Analisis dan Pengujian
+
+Jalankan analisis kode:
+
+```bash
 flutter analyze
+```
+
+Jalankan pengujian:
+
+```bash
 flutter test
+```
+
+Jalankan aplikasi:
+
+```bash
 flutter run -d <ID_PERANGKAT_ANDROID>
 ```
 
-> **Catatan:** Gunakan perangkat atau emulator Android (Impeller aktif).
+**Catatan:** Gunakan perangkat Android atau emulator dengan dukungan Impeller aktif.
 
 ## Struktur Proyek
 
 ```text
 lib/
-  main.dart
-  core/             # hasil.dart, aturan_akademik.dart, tema_siam.dart
-  data/             # siam_dummy_data.dart (+ repository & database lama)
-  models/           # model Catatan & Laporan
-  viewmodels/       # CatatanStore & LaporanViewModel
-  ui/
-    komponen/       # komponen_siam.dart, layar_kerangka_modul.dart
-    layar/
-      beranda/      # beranda_siam_page.dart
-      akademik/krs/ # entri_krs_page.dart, krs_view_model.dart
-      lms/          # lms_page.dart
-      jadwal/       # jadwal_kalender_page.dart
-      nilai/        # nilai_khs_page.dart
-      tugas_akhir/  # tugas_akhir_page.dart
-      pengaturan/   # pengaturan_page.dart
-  screens/          # layar StudyLog & Campus Report lama
-docs/blueprint/     # dokumen analisis, perancangan, & to-do list anggota
-test/               # unit test (14/14 passing)
+├── main.dart
+├── core/
+│   ├── hasil.dart
+│   ├── aturan_akademik.dart
+│   └── tema_siam.dart
+├── data/
+│   └── siam_dummy_data.dart
+├── models/
+│   └── model_catatan_dan_laporan.dart
+├── viewmodels/
+│   ├── CatatanStore
+│   └── LaporanViewModel
+├── ui/
+│   ├── komponen/
+│   │   ├── komponen_siam.dart
+│   │   └── layar_kerangka_modul.dart
+│   └── layar/
+│       ├── beranda/
+│       ├── akademik/
+│       │   └── krs/
+│       ├── lms/
+│       ├── jadwal/
+│       ├── nilai/
+│       ├── tugas_akhir/
+│       └── pengaturan/
+└── screens/
+    └── Layar StudyLog dan Campus Report sebelumnya
+
+docs/
+└── blueprint/
+    └── Dokumen analisis, perancangan, dan panduan pengerjaan
+
+test/
+└── Unit test dan pengujian aplikasi
 ```
 
-## Anggota Tim & Pembagian Kontribusi (60 / 10 / 10 / 10 / 10)
+## Tim Pengembang
 
-| Nama | NIM | Porsi | Kontribusi |
-|---|---|---|---|
-| **Muhammad Rengga Wicaksono** | 2411044 | 60% (Lead) | Fondasi arsitektur (`core`, `data`, `komponen_siam`), UI Remake Liquid Glass iOS 26, Beranda, Entri KRS, LMS, navigasi 5 tab, blueprint & presentasi |
-| **Hanif Ahmad** | 2411098 | 10% | Modul Jadwal Kuliah, Jadwal Ujian & Kalender Akademik (`lib/ui/layar/jadwal/`) |
-| **Andi Ahmad Harun Arrasyid** | 2411011 | 10% | Modul Lihat KRS, Lihat KHS & Rekap Nilai (`lib/ui/layar/nilai/`) |
-| **Syanov Nur Rahmat** | 2411056 | 10% | Modul KKP, KKN & Skripsi (`lib/ui/layar/tugas_akhir/`) |
-| **Jud Son Phangestu** | 2411090 | 10% | Modul Pengaturan In-App & pemeliharaan modul StudyLog lama (`lib/ui/layar/pengaturan/`) |
+Pengembangan SIAM Mobile dilakukan secara kolaboratif dengan pembagian tanggung jawab berdasarkan modul dan ruang lingkup pekerjaan masing-masing anggota.
 
-Panduan pengerjaan untuk 4 anggota tersedia di `docs/blueprint/12-todolist-anggota.md`.
+| Anggota | NIM | Peran dan Tanggung Jawab |
+|---|---|---|
+| **Muhammad Rengga Wicaksono** | 2411044 | Project Lead, arsitektur aplikasi, fondasi sistem, desain UI Liquid Glass, Beranda, Entri KRS, LMS, integrasi navigasi, dokumentasi, dan presentasi. |
+| **Hanif Ahmad** | 2411098 | Pengembangan modul Jadwal Kuliah, Jadwal Ujian, dan Kalender Akademik. |
+| **Andi Ahmad Harun Arrasyid** | 2411011 | Pengembangan modul Lihat KRS, Lihat KHS, dan Rekap Nilai. |
+| **Syanov Nur Rahmat** | 2411056 | Pengembangan modul KKP, KKN, dan Skripsi. |
+| **Jud Son Phangestu** | 2411090 | Pengembangan modul Pengaturan In-App dan pemeliharaan fitur StudyLog sebelumnya. |
+
+### Koordinasi Pengembangan
+
+Project Lead bertanggung jawab terhadap koordinasi pengembangan, penentuan struktur aplikasi, integrasi antar-modul, serta konsistensi implementasi dan desain.
+
+Setiap anggota bertanggung jawab terhadap ruang lingkup modul yang telah dibagikan.
+
+Dokumen panduan pengerjaan dan pembagian tugas tersedia di:
+
+`docs/blueprint/12-todolist-anggota.md`
+
+## Status Pengembangan
+
+SIAM Mobile dikembangkan sebagai proyek pengembangan dan perombakan StudyLog dengan penambahan modul-modul akademik.
+
+Pengembangan mencakup implementasi antarmuka, struktur aplikasi, logika akademik, dan integrasi fitur.
+
+---
+
+**SIAM Mobile — StudyLog Remake**
+
+Universitas Mulia  
+Flutter Application Development
