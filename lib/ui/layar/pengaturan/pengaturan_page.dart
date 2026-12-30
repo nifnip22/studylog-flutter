@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:studylog_flutter/core/tema_siam.dart';
 import 'package:studylog_flutter/data/siam_dummy_data.dart';
 import 'package:studylog_flutter/ui/komponen/komponen_siam.dart';
+import 'package:studylog_flutter/viewmodels/auth_store.dart';
 
 import 'pengaturan_view_model.dart';
 
@@ -49,7 +50,7 @@ class PengaturanPage extends StatelessWidget {
           padding: TemaSiam.paddingIsi(context),
           children: [
             // Satu-satunya kartu kaca di layar ini (aturan NF-UI-01).
-            const _KartuProfil(profil: SiamDummyData.mahasiswa),
+            _KartuProfil(profil: SiamDummyData.mahasiswa),
             const SizedBox(height: 24),
 
             // ---- Mode Tampilan ----
@@ -204,10 +205,59 @@ class PengaturanPage extends StatelessWidget {
                 ],
               ),
             ),
+            const SizedBox(height: 24),
+
+            // ---- Sesi ----
+            if (_authStore(context) != null) ...<Widget>[
+              const _JudulBagian('Sesi'),
+              KartuDaftarSiam(
+                onTap: () async {
+                  final auth = _authStore(context);
+                  await auth?.keluar();
+                },
+                child: Row(
+                  children: [
+                    const Icon(
+                      CupertinoIcons.square_arrow_right,
+                      color: TemaSiam.merah,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Keluar Akun',
+                            style: teks.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          Text(
+                            'Sesi di perangkat ini dihapus dan harus masuk ulang.',
+                            style: teks.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 24),
+            ],
           ],
         ),
       ),
     );
+  }
+
+  /// AuthStore hanya ada di aplikasi nyata; tes unit boleh membangun halaman
+  /// ini tanpa provider tersebut, jadi ketiadaannya ditangani sebagai null.
+  static AuthStore? _authStore(BuildContext context) {
+    try {
+      return Provider.of<AuthStore>(context, listen: false);
+    } catch (_) {
+      return null;
+    }
   }
 
   static String _keteranganMode(ThemeMode mode) => switch (mode) {

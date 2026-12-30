@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:studylog_flutter/core/aturan_akademik.dart';
 import 'package:studylog_flutter/core/hasil.dart';
 import 'package:studylog_flutter/data/siam_dummy_data.dart';
+import 'package:studylog_flutter/services/akademik_api.dart';
 
 /// Status siklus KRS mengikuti Blueprint Bab 3 (AK-01).
 enum StatusKrs {
@@ -14,7 +17,19 @@ enum StatusKrs {
 }
 
 /// State & aturan bisnis Entri KRS (BR-KRS-02 s/d BR-KRS-05).
+///
+/// Bila [api] dan [nim] diberikan, setiap perubahan draf dicerminkan ke MySQL
+/// lewat `PUT /krs/<nim>` dan status terakhir dimuat lewat `GET /krs/<nim>`.
+/// Tanpa keduanya (mis. di tes unit) view model bekerja sepenuhnya di memori.
 class KrsViewModel extends ChangeNotifier {
+  KrsViewModel({AkademikApi? api, String? nim}) : _api = api, _nim = nim;
+
+  final AkademikApi? _api;
+  final String? _nim;
+  bool _tersambung = false;
+
+  bool get tersambung => _tersambung;
+
   final List<MataKuliahTawaran> _dipilih = <MataKuliahTawaran>[
     SiamDummyData.penawaranKrs[0],
     SiamDummyData.penawaranKrs[1],
@@ -23,6 +38,54 @@ class KrsViewModel extends ChangeNotifier {
 
   StatusKrs _status = StatusKrs.draft;
   String _kataKunci = '';
+
+  /// Memuat draf + status KRS terakhir dari backend.
+  Future<void> muat() async {
+    final api = _api;
+    final nim = _nim;
+    if (api == null || nim == null) return;
+
+    final isi = await api.ambilKrs(nim);
+    if (isi == null) {
+      _tersambung = false;
+      notifyListeners();
+      return;
+    }
+    final kode =
+        (isi['kode'] as List?)?.map((e) => e.toString()).toSet() ??
+        const <String>{};
+    _dipilih
+      ..clear()
+      ..addAll(SiamDummyData.penawaranKrs.where((m) => kode.contains(m.kode)));
+    final statusTeks = (isi['status'] ?? 'draft').toString();
+    _status = StatusKrs.values.firstWhere(
+      (s) => s.name == statusTeks,
+      orElse: () => StatusKrs.draft,
+    );
+    _tersambung = true;
+    notifyListeners();
+  }
+
+  void _simpan() {
+    final api = _api;
+    final nim = _nim;
+    if (api == null || nim == null) return;
+    unawaited(
+      api
+          .simpanKrs(
+            nim,
+            status: _status.name,
+            kode: _dipilih.map((m) => m.kode).toList(),
+          )
+          .then((isi) {
+            final baru = isi != null;
+            if (baru != _tersambung) {
+              _tersambung = baru;
+              notifyListeners();
+            }
+          }),
+    );
+  }
 
   List<MataKuliahTawaran> get dipilih => List.unmodifiable(_dipilih);
   StatusKrs get status => _status;
@@ -97,13 +160,15 @@ class KrsViewModel extends ChangeNotifier {
         return Gagal(
           Galat(
             jenis: JenisGalat.bentrokJadwal,
-            pesan: 'Bentrok jadwal dengan ${eksisting.kode} (${eksisting.hari}, ${eksisting.jam}).',
+            pesan:
+                'Bentrok jadwal dengan ${eksisting.kode} (${eksisting.hari}, ${eksisting.jam}).',
           ),
         );
       }
     }
     _dipilih.add(mk);
     notifyListeners();
+    _simpan();
     return Berhasil(mk);
   }
 
@@ -118,6 +183,7 @@ class KrsViewModel extends ChangeNotifier {
     }
     _dipilih.removeWhere((m) => m.kode == kode);
     notifyListeners();
+    _simpan();
     return const Berhasil(null);
   }
 
@@ -132,11 +198,13 @@ class KrsViewModel extends ChangeNotifier {
     }
     _status = StatusKrs.diajukan;
     notifyListeners();
+    _simpan();
     return Berhasil(_status);
   }
 
   void bukaKembaliDraft() {
     _status = StatusKrs.draft;
     notifyListeners();
+    _simpan();
   }
 }

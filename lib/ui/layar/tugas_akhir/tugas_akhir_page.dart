@@ -1,9 +1,11 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import 'package:studylog_flutter/core/aturan_akademik.dart';
 import 'package:studylog_flutter/core/tema_siam.dart';
+import 'package:studylog_flutter/data/berkas_repository.dart';
 import 'package:studylog_flutter/data/siam_dummy_data.dart';
 import 'package:studylog_flutter/ui/komponen/komponen_siam.dart';
 
@@ -212,6 +214,8 @@ class _KartuTugas extends StatelessWidget {
                         style: teks.labelSmall,
                       ),
                     ),
+                  const SizedBox(height: 20),
+                  _BagianBerkas(jenis: tugas.jenis),
                 ],
               ),
             ),
@@ -237,6 +241,221 @@ class _KartuTugas extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Bagian unggah berkas pada lembar detail Tugas Akhir.
+///
+/// Berkas dipilih lewat galeri (image_picker), disalin ke folder aplikasi,
+/// masuk antrean SQLite lebih dulu, lalu dikirim ke MySQL lewat `POST /berkas`.
+/// Saat jaringan mati berkas tetap di antrean dan bisa dikirim ulang.
+class _BagianBerkas extends StatefulWidget {
+  final String jenis;
+
+  const _BagianBerkas({required this.jenis});
+
+  @override
+  State<_BagianBerkas> createState() => _BagianBerkasState();
+}
+
+class _BagianBerkasState extends State<_BagianBerkas> {
+  final BerkasRepository _repo = BerkasRepository();
+  List<BerkasTugas> _daftar = const <BerkasTugas>[];
+  bool _sibuk = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _muat();
+  }
+
+  Future<void> _muat() async {
+    try {
+      final daftar = await _repo.daftar(jenis: widget.jenis);
+      if (mounted) setState(() => _daftar = daftar);
+    } catch (_) {
+      // Tabel belum siap: biarkan daftar kosong.
+    }
+  }
+
+  Future<void> _pilih() async {
+    if (_sibuk) return;
+    setState(() => _sibuk = true);
+    try {
+      final xfile = await ImagePicker().pickImage(source: ImageSource.gallery);
+      if (xfile == null) return;
+      final item = await _repo.antrekan(
+        nim: SiamDummyData.mahasiswa.nim,
+        jenis: widget.jenis,
+        nama: xfile.name,
+        pathSumber: xfile.path,
+      );
+      await _muat();
+      final ok = await _repo.kirim(item.localId);
+      await _muat();
+      if (!mounted) return;
+      ToastSiam.tampilkan(
+        context,
+        ok
+            ? 'Berkas ${widget.jenis} terkirim ke server.'
+            : 'Berkas masuk antrean lokal, menunggu jaringan.',
+      );
+    } catch (galat) {
+      if (mounted) {
+        ToastSiam.tampilkan(
+          context,
+          'Gagal menambah berkas: $galat',
+          gagal: true,
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _sibuk = false);
+    }
+  }
+
+  Future<void> _kirimUlang() async {
+    if (_sibuk) return;
+    setState(() => _sibuk = true);
+    try {
+      final jumlah = await _repo.kirimSemua();
+      await _muat();
+      if (!mounted) return;
+      ToastSiam.tampilkan(
+        context,
+        jumlah == 0
+            ? 'Belum ada berkas yang bisa dikirim (server tak terjangkau).'
+            : '$jumlah berkas terkirim.',
+        gagal: jumlah == 0,
+      );
+    } finally {
+      if (mounted) setState(() => _sibuk = false);
+    }
+  }
+
+  String _ukuran(int byte) {
+    if (byte < 1024) return '$byte B';
+    if (byte < 1024 * 1024) return '${(byte / 1024).toStringAsFixed(1)} KB';
+    return '${(byte / (1024 * 1024)).toStringAsFixed(1)} MB';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final teks = Theme.of(context).textTheme;
+    final adaTertunda = _daftar.any((b) => !b.terkirim);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: Text(
+                'Berkas ${widget.jenis}',
+                style: teks.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+              ),
+            ),
+            if (adaTertunda)
+              GestureDetector(
+                onTap: _kirimUlang,
+                behavior: HitTestBehavior.opaque,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 6,
+                  ),
+                  child: Text(
+                    'Kirim ulang',
+                    style: teks.labelSmall?.copyWith(
+                      color: TemaSiam.mariner,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        if (_daftar.isEmpty)
+          Text(
+            'Belum ada berkas. Tambahkan berkas (foto dokumen) untuk '
+            '${widget.jenis}.',
+            style: teks.bodySmall,
+          )
+        else
+          for (final b in _daftar) ...<Widget>[
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                children: <Widget>[
+                  Icon(
+                    b.terkirim
+                        ? CupertinoIcons.checkmark_circle_fill
+                        : CupertinoIcons.clock_fill,
+                    size: 18,
+                    color: b.terkirim ? TemaSiam.hijau : TemaSiam.abu,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          b.nama,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: teks.bodySmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        Text(
+                          '${_ukuran(b.ukuran)} · '
+                          '${b.terkirim ? 'Tersimpan di server' : 'Menunggu jaringan'}',
+                          style: teks.labelSmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                  GestureDetector(
+                    onTap: () async {
+                      await _repo.hapus(b.localId);
+                      await _muat();
+                    },
+                    behavior: HitTestBehavior.opaque,
+                    child: const Padding(
+                      padding: EdgeInsets.all(6),
+                      child: Icon(
+                        CupertinoIcons.trash,
+                        size: 16,
+                        color: TemaSiam.abu,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        const SizedBox(height: 12),
+        GlassButton.custom(
+          height: 46,
+          width: double.infinity,
+          style: GlassButtonStyle.prominent,
+          tintColor: TemaSiam.mariner,
+          shape: BentukSiam.kontrol,
+          onTap: _sibuk ? () {} : _pilih,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              const Icon(CupertinoIcons.paperclip, size: 18),
+              const SizedBox(width: 8),
+              Text(
+                _sibuk ? 'Memproses...' : 'Tambah Berkas',
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

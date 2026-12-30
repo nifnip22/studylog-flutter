@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:stupid_simple_sheet/stupid_simple_sheet.dart';
 
+import 'package:studylog_flutter/core/palet_dsc.dart';
 import 'package:studylog_flutter/core/tema_siam.dart';
 
 /// Latar gradien + orb lembut khas iOS 26 agar efek refraksi Liquid Glass
@@ -25,8 +26,9 @@ class LatarSiam extends StatelessWidget {
           right: -60,
           child: _OrbCahaya(
             ukuran: 260,
-            warna: (gelap ? TemaSiam.mariner : const Color(0xFF4CA1F5))
-                .withValues(alpha: gelap ? 0.34 : 0.28),
+            warna: (gelap ? PaletDsc.gelapAccent : PaletDsc.accent).withValues(
+              alpha: gelap ? 0.20 : 0.22,
+            ),
           ),
         ),
         Positioned(
@@ -34,8 +36,9 @@ class LatarSiam extends StatelessWidget {
           left: -80,
           child: _OrbCahaya(
             ukuran: 230,
-            warna: (gelap ? const Color(0xFF6C5CE7) : const Color(0xFF81C7FF))
-                .withValues(alpha: gelap ? 0.24 : 0.26),
+            warna: (gelap ? PaletDsc.gelapFlame : PaletDsc.flame).withValues(
+              alpha: gelap ? 0.16 : 0.16,
+            ),
           ),
         ),
         Positioned(
@@ -43,8 +46,8 @@ class LatarSiam extends StatelessWidget {
           right: -40,
           child: _OrbCahaya(
             ukuran: 240,
-            warna: (gelap ? TemaSiam.emas : const Color(0xFF3DD598)).withValues(
-              alpha: gelap ? 0.14 : 0.18,
+            warna: (gelap ? PaletDsc.gelapBrand : PaletDsc.brand).withValues(
+              alpha: gelap ? 0.14 : 0.10,
             ),
           ),
         ),
@@ -152,13 +155,40 @@ class KartuDaftarSiam extends StatelessWidget {
 }
 
 /// Helper untuk membuka Bottom Sheet gaya iOS 26 via `stupid_simple_sheet`.
+///
+/// Lembar memakai kaca tembus: latar di belakangnya diburamkan
+/// ([BackdropFilter]) lalu ditimpa warna `surface` 88% opak, jadi teks lembar
+/// tetap terbaca sementara halaman di belakang tidak bertumpuk dengan teksnya.
+/// Rute `StupidSimpleSheetRoute` sendiri transparan dan hanya menumpuk anak.
 Future<T?> bukaLembarSiam<T>({
   required BuildContext context,
   required WidgetBuilder builder,
 }) {
-  return Navigator.of(
-    context,
-  ).push<T>(StupidSimpleSheetRoute<T>(child: Builder(builder: builder)));
+  return Navigator.of(context).push<T>(
+    StupidSimpleSheetRoute<T>(
+      child: Builder(
+        builder: (lembarContext) {
+          final w = WarnaDsc.of(lembarContext);
+          final bentuk = RoundedSuperellipseBorder(
+            borderRadius: BorderRadius.vertical(
+              top: Radius.circular(TemaSiam.radiusBesar),
+            ),
+          );
+          return ClipPath(
+            clipper: ShapeBorderClipper(shape: bentuk),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+              child: SheetBackground(
+                backgroundColor: w.surface.withValues(alpha: 0.88),
+                shape: bentuk,
+                child: builder(lembarContext),
+              ),
+            ),
+          );
+        },
+      ),
+    ),
+  );
 }
 
 /// Tombol kembali gaya iOS 26 untuk bilah atas.

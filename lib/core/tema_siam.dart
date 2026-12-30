@@ -1,25 +1,28 @@
 import 'package:flutter/material.dart';
 
-/// Palet warna resmi SIAM Mobile (berbasis lambang Universitas Mulia)
-/// beserta skala radius squircle dan jarak lega sesuai Spesifikasi UI Remake.
+import 'package:studylog_flutter/core/palet_dsc.dart';
+
+/// Palet warna resmi SIAM Mobile — sekarang memakai palet DSC
+/// (`dsc/src/app/globals.css`) beserta skala radius squircle dan jarak lega
+/// sesuai Spesifikasi UI Remake.
 class TemaSiam {
   TemaSiam._();
 
-  // Palet utama Universitas Mulia
-  static const Color mariner = Color(0xFF267CC9);
-  static const Color marinerTua = Color(0xFF15568F);
-  static const Color tinta = Color(0xFF0B1220);
-  static const Color tintaKartu = Color(0xFF141E30);
-  static const Color emas = Color(0xFFFFD400);
-  static const Color merah = Color(0xFFE31E24);
-  static const Color hijau = Color(0xFF3DD598);
-  static const Color jingga = Color(0xFFF59E0B);
-  static const Color abu = Color(0xFF64748B);
+  // Palet utama (token terang DSC)
+  static const Color mariner = PaletDsc.brand;
+  static const Color marinerTua = PaletDsc.brandStrong;
+  static const Color tinta = PaletDsc.foreground;
+  static const Color tintaKartu = PaletDsc.gelapSurface;
+  static const Color emas = PaletDsc.accent;
+  static const Color merah = PaletDsc.danger;
+  static const Color hijau = PaletDsc.success;
+  static const Color jingga = PaletDsc.flame;
+  static const Color abu = PaletDsc.muted;
 
   // Permukaan solid / semi-transparan untuk item daftar (dilarang kaca bertumpuk kaca)
-  static const Color permukaanTerang = Color(0xFFF4F7FB);
-  static const Color kartuSolidTerang = Color(0xFFFFFFFF);
-  static const Color kartuSolidGelap = Color(0xFF162133);
+  static const Color permukaanTerang = PaletDsc.surface2;
+  static const Color kartuSolidTerang = PaletDsc.surface;
+  static const Color kartuSolidGelap = PaletDsc.gelapSurface;
 
   // Skala sudut squircle konsisten (NF-UI-02)
   static const double radiusKecil = 12;
@@ -54,7 +57,7 @@ class TemaSiam {
     final skema = ColorScheme.fromSeed(
       seedColor: mariner,
       primary: mariner,
-      secondary: marinerTua,
+      secondary: emas,
       surface: permukaanTerang,
       error: merah,
       brightness: Brightness.light,
@@ -82,17 +85,17 @@ class TemaSiam {
 
   static ThemeData gelap() {
     final skema = ColorScheme.fromSeed(
-      seedColor: mariner,
-      primary: mariner,
-      secondary: emas,
-      surface: tinta,
-      error: merah,
+      seedColor: PaletDsc.gelapBrand,
+      primary: PaletDsc.gelapBrand,
+      secondary: PaletDsc.gelapAccent,
+      surface: PaletDsc.gelapBackground,
+      error: PaletDsc.gelapDanger,
       brightness: Brightness.dark,
     );
     return ThemeData(
       useMaterial3: true,
       colorScheme: skema,
-      scaffoldBackgroundColor: tinta,
+      scaffoldBackgroundColor: PaletDsc.gelapBackground,
       cardTheme: CardThemeData(
         color: kartuSolidGelap,
         elevation: 0,
@@ -118,8 +121,12 @@ class TemaSiam {
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: gelap
-            ? const [Color(0xFF0B1220), Color(0xFF132238), Color(0xFF0E1A2B)]
-            : const [Color(0xFFEAF3FC), Color(0xFFF5F8FD), Color(0xFFE3EEF9)],
+            ? const [
+                PaletDsc.gelapBackground,
+                PaletDsc.gelapSurface2,
+                PaletDsc.gelapSurface,
+              ]
+            : const [PaletDsc.peach, PaletDsc.background, PaletDsc.accentSoft],
       ),
     );
   }

@@ -1,4 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+
+import 'package:studylog_flutter/services/penyimpan_tema.dart';
 
 /// Satu baris cache dummy pada bagian Info Penyimpanan Lokal.
 class ItemCacheDummy {
@@ -28,6 +32,20 @@ String formatUkuranCache(int kb) {
 /// Cache di sini hanya data contoh. Membersihkannya tidak menyentuh SQLite
 /// milik Catatan Kuliah maupun Laporan Fasilitas (Campus Report).
 class PengaturanViewModel extends ChangeNotifier {
+  PengaturanViewModel({PenyimpanTema? penyimpan}) : _penyimpan = penyimpan;
+
+  final PenyimpanTema? _penyimpan;
+
+  /// Membaca pilihan tema yang tersimpan. Dipanggil sekali saat aplikasi buka.
+  Future<void> muat() async {
+    final penyimpan = _penyimpan;
+    if (penyimpan == null) return;
+    final mode = await penyimpan.baca();
+    if (mode == null || mode == _modeTema) return;
+    _modeTema = mode;
+    notifyListeners();
+  }
+
   static const List<ItemCacheDummy> _cacheAwal = [
     ItemCacheDummy(
       nama: 'Materi LMS',
@@ -62,6 +80,8 @@ class PengaturanViewModel extends ChangeNotifier {
     if (mode == _modeTema) return;
     _modeTema = mode;
     notifyListeners();
+    final penyimpan = _penyimpan;
+    if (penyimpan != null) unawaited(penyimpan.simpan(mode));
   }
 
   void bersihkanCache() {

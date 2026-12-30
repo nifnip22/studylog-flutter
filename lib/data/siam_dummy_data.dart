@@ -155,7 +155,7 @@ class StatusTugasAkhir {
 class SiamDummyData {
   SiamDummyData._();
 
-  static const ProfilMahasiswa mahasiswa = ProfilMahasiswa(
+  static ProfilMahasiswa mahasiswa = const ProfilMahasiswa(
     nim: '2311102441054',
     nama: 'Rengga Pratama',
     prodi: 'S1 Informatika',
@@ -168,7 +168,7 @@ class SiamDummyData {
   );
 
   /// Daftar mata kuliah ditawarkan untuk Entri KRS semester 5.
-  static const List<MataKuliahTawaran> penawaranKrs = [
+  static List<MataKuliahTawaran> penawaranKrs = const [
     MataKuliahTawaran(
       kode: 'IF501',
       nama: 'Pemrograman Mobile Lanjut',
@@ -269,23 +269,113 @@ class SiamDummyData {
   ];
 
   /// Riwayat nilai semester 1–4 (dipakai KHS, Rekap Nilai, dan perhitungan IPK).
-  static const List<NilaiMataKuliah> riwayatNilai = [
-    NilaiMataKuliah(semester: 1, kode: 'IF101', nama: 'Algoritma & Pemrograman', sks: 4, huruf: 'A', bobot: 4.00),
-    NilaiMataKuliah(semester: 1, kode: 'IF102', nama: 'Matematika Diskrit', sks: 3, huruf: 'A-', bobot: 3.75),
-    NilaiMataKuliah(semester: 1, kode: 'IF103', nama: 'Pengantar Teknologi Informasi', sks: 3, huruf: 'A', bobot: 4.00),
-    NilaiMataKuliah(semester: 2, kode: 'IF201', nama: 'Struktur Data', sks: 4, huruf: 'A', bobot: 4.00),
-    NilaiMataKuliah(semester: 2, kode: 'IF202', nama: 'Basis Data', sks: 3, huruf: 'A-', bobot: 3.75),
-    NilaiMataKuliah(semester: 2, kode: 'IF203', nama: 'Sistem Operasi', sks: 3, huruf: 'B+', bobot: 3.50),
-    NilaiMataKuliah(semester: 3, kode: 'IF301', nama: 'Pemrograman Berorientasi Objek', sks: 4, huruf: 'A', bobot: 4.00),
-    NilaiMataKuliah(semester: 3, kode: 'IF302', nama: 'Jaringan Komputer', sks: 3, huruf: 'A-', bobot: 3.75),
-    NilaiMataKuliah(semester: 3, kode: 'IF303', nama: 'Pemrograman Web', sks: 3, huruf: 'A', bobot: 4.00),
-    NilaiMataKuliah(semester: 4, kode: 'IF401', nama: 'Analisis & Perancangan Sistem', sks: 3, huruf: 'A', bobot: 4.00),
-    NilaiMataKuliah(semester: 4, kode: 'IF402', nama: 'Pemrograman Mobile Dasar', sks: 4, huruf: 'A', bobot: 4.00),
-    NilaiMataKuliah(semester: 4, kode: 'IF403', nama: 'Statistika & Probabilitas', sks: 3, huruf: 'B+', bobot: 3.50),
+  static List<NilaiMataKuliah> riwayatNilai = const [
+    NilaiMataKuliah(
+      semester: 1,
+      kode: 'IF101',
+      nama: 'Algoritma & Pemrograman',
+      sks: 4,
+      huruf: 'A',
+      bobot: 4.00,
+    ),
+    NilaiMataKuliah(
+      semester: 1,
+      kode: 'IF102',
+      nama: 'Matematika Diskrit',
+      sks: 3,
+      huruf: 'A-',
+      bobot: 3.75,
+    ),
+    NilaiMataKuliah(
+      semester: 1,
+      kode: 'IF103',
+      nama: 'Pengantar Teknologi Informasi',
+      sks: 3,
+      huruf: 'A',
+      bobot: 4.00,
+    ),
+    NilaiMataKuliah(
+      semester: 2,
+      kode: 'IF201',
+      nama: 'Struktur Data',
+      sks: 4,
+      huruf: 'A',
+      bobot: 4.00,
+    ),
+    NilaiMataKuliah(
+      semester: 2,
+      kode: 'IF202',
+      nama: 'Basis Data',
+      sks: 3,
+      huruf: 'A-',
+      bobot: 3.75,
+    ),
+    NilaiMataKuliah(
+      semester: 2,
+      kode: 'IF203',
+      nama: 'Sistem Operasi',
+      sks: 3,
+      huruf: 'B+',
+      bobot: 3.50,
+    ),
+    NilaiMataKuliah(
+      semester: 3,
+      kode: 'IF301',
+      nama: 'Pemrograman Berorientasi Objek',
+      sks: 4,
+      huruf: 'A',
+      bobot: 4.00,
+    ),
+    NilaiMataKuliah(
+      semester: 3,
+      kode: 'IF302',
+      nama: 'Jaringan Komputer',
+      sks: 3,
+      huruf: 'A-',
+      bobot: 3.75,
+    ),
+    NilaiMataKuliah(
+      semester: 3,
+      kode: 'IF303',
+      nama: 'Pemrograman Web',
+      sks: 3,
+      huruf: 'A',
+      bobot: 4.00,
+    ),
+    NilaiMataKuliah(
+      semester: 4,
+      kode: 'IF401',
+      nama: 'Analisis & Perancangan Sistem',
+      sks: 3,
+      huruf: 'A',
+      bobot: 4.00,
+    ),
+    NilaiMataKuliah(
+      semester: 4,
+      kode: 'IF402',
+      nama: 'Pemrograman Mobile Dasar',
+      sks: 4,
+      huruf: 'A',
+      bobot: 4.00,
+    ),
+    NilaiMataKuliah(
+      semester: 4,
+      kode: 'IF403',
+      nama: 'Statistika & Probabilitas',
+      sks: 3,
+      huruf: 'B+',
+      bobot: 3.50,
+    ),
   ];
 
-  static const double ipsTerakhir = 3.76;
-  static const int sksDitempuh = 92;
+  static double ipsTerakhir = 3.76;
+  static int sksDitempuh = 92;
+
+  /// Waktu sinkron terakhir dari backend (null = masih data contoh).
+  static String? terakhirSinkron;
+
+  /// True bila data di atas sudah berasal dari backend (MySQL), bukan contoh.
+  static bool dariServer = false;
 
   static double get ipk {
     double totalBobot = 0;
@@ -298,7 +388,7 @@ class SiamDummyData {
     return double.parse((totalBobot / totalSks).toStringAsFixed(2));
   }
 
-  static const List<JadwalUjianItem> jadwalUjian = [
+  static List<JadwalUjianItem> jadwalUjian = const [
     JadwalUjianItem(
       jenis: 'UAS',
       tanggal: 'Senin, 12 Jan 2027',
@@ -328,14 +418,30 @@ class SiamDummyData {
     ),
   ];
 
-  static const List<AgendaKalender> kalenderAkademik = [
-    AgendaKalender(tanggal: '14 - 20 Des 2026', judul: 'Masa Perwalian & Pengisian KRS', kategori: 'KRS'),
-    AgendaKalender(tanggal: '25 Des 2026', judul: 'Libur Hari Raya Natal', kategori: 'Libur'),
-    AgendaKalender(tanggal: '11 - 22 Jan 2027', judul: 'Ujian Akhir Semester (UAS) Ganjil', kategori: 'Ujian'),
-    AgendaKalender(tanggal: '01 Feb 2027', judul: 'Pengumuman KHS Semester Ganjil', kategori: 'Akademik'),
+  static List<AgendaKalender> kalenderAkademik = const [
+    AgendaKalender(
+      tanggal: '14 - 20 Des 2026',
+      judul: 'Masa Perwalian & Pengisian KRS',
+      kategori: 'KRS',
+    ),
+    AgendaKalender(
+      tanggal: '25 Des 2026',
+      judul: 'Libur Hari Raya Natal',
+      kategori: 'Libur',
+    ),
+    AgendaKalender(
+      tanggal: '11 - 22 Jan 2027',
+      judul: 'Ujian Akhir Semester (UAS) Ganjil',
+      kategori: 'Ujian',
+    ),
+    AgendaKalender(
+      tanggal: '01 Feb 2027',
+      judul: 'Pengumuman KHS Semester Ganjil',
+      kategori: 'Akademik',
+    ),
   ];
 
-  static const List<MateriLms> materiLms = [
+  static List<MateriLms> materiLms = const [
     MateriLms(
       kodeMk: 'IF501',
       namaMk: 'Pemrograman Mobile Lanjut',
@@ -365,7 +471,7 @@ class SiamDummyData {
     ),
   ];
 
-  static const List<StatusTugasAkhir> tugasAkhir = [
+  static List<StatusTugasAkhir> tugasAkhir = const [
     StatusTugasAkhir(
       jenis: 'KKP',
       status: 'Memenuhi Syarat SKS',
@@ -391,4 +497,127 @@ class SiamDummyData {
       syaratSks: 110,
     ),
   ];
+
+  /// Mengganti seluruh data contoh dengan isi payload `GET /akademik`
+  /// (`SiamRepository` yang memanggilnya). Kunci yang tidak ada di payload
+  /// dibiarkan memakai data contoh supaya layar tidak pernah kosong.
+  static void gantiDari(Map<String, Object?> isi, {String? waktu}) {
+    final mhs = isi['mahasiswa'];
+    if (mhs is Map) {
+      mahasiswa = ProfilMahasiswa(
+        nim: '${mhs['nim']}',
+        nama: '${mhs['nama']}',
+        prodi: '${mhs['prodi']}',
+        fakultas: '${mhs['fakultas']}',
+        angkatan: (mhs['angkatan'] as num?)?.toInt() ?? mahasiswa.angkatan,
+        kelas: '${mhs['kelas']}',
+        semesterAktif:
+            (mhs['semesterAktif'] as num?)?.toInt() ?? mahasiswa.semesterAktif,
+        dosenWali: '${mhs['dosenWali']}',
+        statusAktif: '${mhs['statusAktif']}',
+      );
+    }
+
+    final mk = isi['penawaranKrs'];
+    if (mk is List && mk.isNotEmpty) {
+      penawaranKrs = [
+        for (final b in mk.whereType<Map>())
+          MataKuliahTawaran(
+            kode: '${b['kode']}',
+            nama: '${b['nama']}',
+            sks: (b['sks'] as num).toInt(),
+            kelas: '${b['kelas']}',
+            hari: '${b['hari']}',
+            jam: '${b['jam']}',
+            ruang: '${b['ruang']}',
+            dosen: '${b['dosen']}',
+            kuota: (b['kuota'] as num?)?.toInt() ?? 0,
+            terisi: (b['terisi'] as num?)?.toInt() ?? 0,
+          ),
+      ];
+    }
+
+    final n = isi['nilai'];
+    if (n is List && n.isNotEmpty) {
+      riwayatNilai = [
+        for (final b in n.whereType<Map>())
+          NilaiMataKuliah(
+            semester: (b['semester'] as num).toInt(),
+            kode: '${b['kode']}',
+            nama: '${b['nama']}',
+            sks: (b['sks'] as num).toInt(),
+            huruf: '${b['huruf']}',
+            bobot: (b['bobot'] as num).toDouble(),
+          ),
+      ];
+    }
+
+    final u = isi['jadwalUjian'];
+    if (u is List && u.isNotEmpty) {
+      jadwalUjian = [
+        for (final b in u.whereType<Map>())
+          JadwalUjianItem(
+            jenis: '${b['jenis']}',
+            tanggal: '${b['tanggal']}',
+            jam: '${b['jam']}',
+            kode: '${b['kode']}',
+            nama: '${b['nama']}',
+            ruang: '${b['ruang']}',
+            pengawas: '${b['pengawas']}',
+          ),
+      ];
+    }
+
+    final k = isi['kalender'];
+    if (k is List && k.isNotEmpty) {
+      kalenderAkademik = [
+        for (final b in k.whereType<Map>())
+          AgendaKalender(
+            tanggal: '${b['tanggal']}',
+            judul: '${b['judul']}',
+            kategori: '${b['kategori']}',
+          ),
+      ];
+    }
+
+    final m = isi['materiLms'];
+    if (m is List && m.isNotEmpty) {
+      materiLms = [
+        for (final b in m.whereType<Map>())
+          MateriLms(
+            kodeMk: '${b['kodeMk']}',
+            namaMk: '${b['namaMk']}',
+            pertemuan: (b['pertemuan'] as num?)?.toInt() ?? 0,
+            judul: '${b['judul']}',
+            tipe: '${b['tipe']}',
+            tenggat: '${b['tenggat']}',
+            sudahUnduh: b['sudahUnduh'] == true || b['sudahUnduh'] == 1,
+          ),
+      ];
+    }
+
+    final t = isi['tugasAkhir'];
+    if (t is List && t.isNotEmpty) {
+      tugasAkhir = [
+        for (final b in t.whereType<Map>())
+          StatusTugasAkhir(
+            jenis: '${b['jenis']}',
+            status: '${b['status']}',
+            judul: '${b['judul']}',
+            pembimbing: '${b['pembimbing']}',
+            jumlahBimbingan: (b['jumlahBimbingan'] as num?)?.toInt() ?? 0,
+            syaratSks: (b['syaratSks'] as num?)?.toInt() ?? 0,
+          ),
+      ];
+    }
+
+    if (isi['ipsTerakhir'] is num) {
+      ipsTerakhir = (isi['ipsTerakhir'] as num).toDouble();
+    }
+    if (isi['sksDitempuh'] is num) {
+      sksDitempuh = (isi['sksDitempuh'] as num).toInt();
+    }
+    terakhirSinkron = waktu;
+    dariServer = true;
+  }
 }

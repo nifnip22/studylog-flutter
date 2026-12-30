@@ -1,12 +1,9 @@
-import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
 import 'package:studylog_flutter/data/report_local_source.dart';
 import 'package:studylog_flutter/data/report_repository.dart';
 import 'package:studylog_flutter/models/laporan.dart';
-import 'package:studylog_flutter/services/api_service.dart';
+import 'package:studylog_flutter/services/laporan_api.dart';
 
 /// Penyimpanan in-memory untuk pengujian. Dipakai supaya logika repositori
 /// bisa diuji tanpa emulator dan tanpa sqflite.
@@ -71,12 +68,30 @@ class MemoriReportLocalSource implements ReportLocalSource {
   }
 }
 
+/// Pengirim laporan palsu: mencatat setiap laporan yang dikirim dan
+/// menjawab lewat fungsi [balasan] yang ditentukan tes.
+class PengirimPalsu implements PengirimLaporan {
+  PengirimPalsu(this.balasan);
+
+  final HasilKirim Function(Laporan laporan, String? photo) balasan;
+  final List<Laporan> terkirim = <Laporan>[];
+
+  @override
+  Future<bool> sehat() async => true;
+
+  @override
+  Future<HasilKirim> kirim(Laporan laporan, {String? photoBase64}) async {
+    terkirim.add(laporan);
+    return balasan(laporan, photoBase64);
+  }
+}
+
 Laporan laporanContoh() => Laporan.baru(
-      title: 'AC ruang IFB5A mati',
-      category: 'Pendingin Ruangan',
-      description: 'AC menyala tetapi tidak mengeluarkan udara dingin sejak pagi.',
-      priority: 'tinggi',
-    );
+  title: 'AC ruang IFB5A mati',
+  category: 'Pendingin Ruangan',
+  description: 'AC menyala tetapi tidak mengeluarkan udara dingin sejak pagi.',
+  priority: 'tinggi',
+);
 
 void main() {
   group('Model laporan', () {
@@ -103,14 +118,17 @@ void main() {
       expect(hasil.serverId, 'SRV-000001');
     });
 
-    test('getId permintaan memakai clientReportId yang sama dengan localId', () {
-      final laporan = laporanContoh();
-      final badan = laporan.toJsonBody();
+    test(
+      'getId permintaan memakai clientReportId yang sama dengan localId',
+      () {
+        final laporan = laporanContoh();
+        final badan = laporan.toJsonBody();
 
-      expect(badan['clientReportId'], laporan.localId);
-      expect(badan.containsKey('latitude'), isFalse);
-      expect(badan.containsKey('photoBase64'), isFalse);
-    });
+        expect(badan['clientReportId'], laporan.localId);
+        expect(badan.containsKey('latitude'), isFalse);
+        expect(badan.containsKey('photoBase64'), isFalse);
+      },
+    );
 
     test('status tidak dikenal jatuh kembali ke DRAFT', () {
       final peta = laporanContoh().toMap()..['status'] = 'ENTAH';
@@ -120,30 +138,19 @@ void main() {
 
   group('Repositori dan siklus status', () {
     late MemoriReportLocalSource lokal;
-    late List<Map<String, Object?>> badanTerkirim;
+    late PengirimPalsu pengirim;
 
     ReportRepository repositoriDengan(
-      Future<http.Response> Function(http.Request) balasan,
+      HasilKirim Function(Laporan laporan, String? photo) balasan,
     ) {
       lokal = MemoriReportLocalSource();
-      badanTerkirim = <Map<String, Object?>>[];
-      return ReportRepository(
-        local: lokal,
-        api: ApiService(
-          alamatDasar: 'http://uji.local',
-          klien: MockClient((http.Request permintaan) async {
-            badanTerkirim.add(
-              jsonDecode(permintaan.body) as Map<String, Object?>,
-            );
-            return balasan(permintaan);
-          }),
-        ),
-      );
+      pengirim = PengirimPalsu(balasan);
+      return ReportRepository(local: lokal, api: pengirim);
     }
 
     test('draft disimpan lokal dengan status DRAFT', () async {
       final repo = repositoriDengan(
-        (_) async => http.Response('{}', 201),
+        (_, __) => const HasilKirim.sukses('SRV-000001'),
       );
       final laporan = laporanContoh();
 
@@ -156,13 +163,7 @@ void main() {
 
     test('respons 201 membuat status SUCCESS dan menyimpan serverId', () async {
       final repo = repositoriDengan(
-        (_) async => http.Response(
-          jsonEncode(<String, Object?>{
-            'serverId': 'SRV-000123',
-            'clientReportId': 'x',
-          }),
-          201,
-        ),
+        (_, __) => const HasilKirim.sukses('SRV-000123'),
       );
       final laporan = laporanContoh();
       await repo.simpanDraft(laporan);
@@ -178,7 +179,8 @@ void main() {
 
     test('respons 500 membuat status FAILED tanpa menghapus data', () async {
       final repo = repositoriDengan(
-        (_) async => http.Response('{"error":"server tumbang"}', 500),
+        (_, __) =>
+            const HasilKirim.gagal('Server menolak (500): server tumbang'),
       );
       final laporan = laporanContoh();
       await repo.simpanDraft(laporan);
@@ -193,39 +195,37 @@ void main() {
       expect(tersimpan.description, laporan.description);
     });
 
-    test('retry mengirim clientReportId yang sama sehingga tidak menduplikasi',
-        () async {
-      var panggilan = 0;
-      final repo = repositoriDengan((_) async {
-        panggilan++;
-        if (panggilan == 1) {
-          return http.Response('{"error":"putus"}', 500);
-        }
-        return http.Response(
-          jsonEncode(<String, Object?>{
-            'serverId': 'SRV-000777',
-            'duplicate': true,
-          }),
-          200,
-        );
-      });
+    test(
+      'retry mengirim clientReportId yang sama sehingga tidak menduplikasi',
+      () async {
+        var panggilan = 0;
+        final repo = repositoriDengan((_, __) {
+          panggilan++;
+          if (panggilan == 1) {
+            return const HasilKirim.gagal('Server menolak (500): putus');
+          }
+          return const HasilKirim.sukses('SRV-000777', duplikat: true);
+        });
 
-      final laporan = laporanContoh();
-      await repo.simpanDraft(laporan);
-      await repo.kirim(laporan.localId);
-      await repo.kirim(laporan.localId);
+        final laporan = laporanContoh();
+        await repo.simpanDraft(laporan);
+        await repo.kirim(laporan.localId);
+        await repo.kirim(laporan.localId);
 
-      expect(badanTerkirim.length, 2);
-      expect(badanTerkirim[0]['clientReportId'], laporan.localId);
-      expect(badanTerkirim[1]['clientReportId'], laporan.localId);
+        expect(pengirim.terkirim.length, 2);
+        expect(pengirim.terkirim[0].localId, laporan.localId);
+        expect(pengirim.terkirim[1].localId, laporan.localId);
 
-      final tersimpan = await repo.cari(laporan.localId);
-      expect(tersimpan!.status, StatusSinkronisasi.success);
-      expect(tersimpan.serverId, 'SRV-000777');
-    });
+        final tersimpan = await repo.cari(laporan.localId);
+        expect(tersimpan!.status, StatusSinkronisasi.success);
+        expect(tersimpan.serverId, 'SRV-000777');
+      },
+    );
 
     test('status SENDING yang tertinggal dipulihkan menjadi FAILED', () async {
-      final repo = repositoriDengan((_) async => http.Response('{}', 201));
+      final repo = repositoriDengan(
+        (_, __) => const HasilKirim.sukses('SRV-000002'),
+      );
       final laporan = laporanContoh();
       await repo.simpanDraft(laporan);
       await lokal.ubahStatus(laporan.localId, StatusSinkronisasi.sending);
@@ -238,7 +238,9 @@ void main() {
     });
 
     test('antrean hanya berisi PENDING dan FAILED', () async {
-      final repo = repositoriDengan((_) async => http.Response('{}', 201));
+      final repo = repositoriDengan(
+        (_, __) => const HasilKirim.sukses('SRV-000002'),
+      );
       final a = laporanContoh();
       final b = laporanContoh();
       final c = laporanContoh();

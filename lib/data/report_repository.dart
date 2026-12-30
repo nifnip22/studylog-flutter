@@ -1,5 +1,6 @@
 import '../models/laporan.dart';
-import '../services/api_service.dart';
+import '../services/laporan_api.dart';
+import '../services/supabase_laporan.dart';
 import '../services/foto_service.dart';
 import '../services/lokasi_service.dart';
 import 'report_local_source.dart';
@@ -13,16 +14,16 @@ import 'report_local_source.dart';
 class ReportRepository {
   ReportRepository({
     ReportLocalSource? local,
-    ApiService? api,
+    PengirimLaporan? api,
     FotoService? foto,
     LokasiService? lokasi,
-  })  : _local = local ?? SqliteReportLocalSource(),
-        _api = api ?? ApiService(),
-        _foto = foto ?? FotoService(),
-        _lokasi = lokasi ?? LokasiService();
+  }) : _local = local ?? SqliteReportLocalSource(),
+       _api = api ?? SupabaseLaporan(),
+       _foto = foto ?? FotoService(),
+       _lokasi = lokasi ?? LokasiService();
 
   final ReportLocalSource _local;
-  final ApiService _api;
+  final PengirimLaporan _api;
   final FotoService _foto;
   final LokasiService _lokasi;
 
@@ -41,11 +42,8 @@ class ReportRepository {
 
   Future<void> ubahDraft(Laporan laporan) => _local.simpan(laporan);
 
-  Future<void> antrekan(String localId) => _local.ubahStatus(
-        localId,
-        StatusSinkronisasi.pending,
-        hapusError: true,
-      );
+  Future<void> antrekan(String localId) =>
+      _local.ubahStatus(localId, StatusSinkronisasi.pending, hapusError: true);
 
   Future<void> hapus(String localId) async {
     final laporan = await _local.cari(localId);
